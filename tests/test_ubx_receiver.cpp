@@ -228,6 +228,67 @@ void testRawx() {
   feed(d, frame(2, 0x15, p), 102);
   assert(d.state.clock_resets == 1 && !d.state.time.valid);
 }
+void testSkyView() {
+  ubx::Decoder d;
+  // NAV-SAT v1: GPS 5 tracked/used, GPS 7 acquired, Galileo 5 ignored.
+  Bytes sat(8 + 3 * 12);
+  sat[4] = 1;
+  sat[5] = 3;
+  auto block = [&](size_t k, uint8_t gnss, uint8_t sv, uint8_t cno, int8_t el,
+                   uint32_t flags) {
+    size_t j = 8 + 12 * k;
+    sat[j] = gnss;
+    sat[j + 1] = sv;
+    sat[j + 2] = cno;
+    sat[j + 3] = uint8_t(el);
+    put(sat, j + 4, 123, 2);
+    put(sat, j + 8, flags);
+  };
+  block(0, 0, 5, 41, 35, 7 | 8);
+  block(1, 0, 7, 18, -2, 2);
+  block(2, 2, 5, 40, 50, 7);
+  feed(d, frame(1, 0x35, sat), 10);
+  assert(d.state.nav_sat_epochs == 1 && d.state.gps_sat[4].present);
+  assert(d.state.gps_sat[4].quality == 7 && d.state.gps_sat[4].used);
+  assert(d.state.gps_sat[4].elevation == 35 && d.state.gps_sat[4].azimuth == 123);
+  assert(d.state.gps_sat[6].quality == 2 && d.state.gps_sat[6].elevation == -2);
+  assert(d.state.gps_sat_peak_quality[4] == 7);
+  // NAV-SIG v0: only GPS L1 C/A (sigId 0) counts; L2C on PRN 9 is ignored.
+  Bytes sig(8 + 3 * 16);
+  sig[5] = 3;
+  auto sblock = [&](size_t k, uint8_t gnss, uint8_t sv, uint8_t id,
+                    uint8_t cno, uint8_t q, uint16_t flags) {
+    size_t j = 8 + 16 * k;
+    sig[j] = gnss;
+    sig[j + 1] = sv;
+    sig[j + 2] = id;
+    sig[j + 6] = cno;
+    sig[j + 7] = q;
+    put(sig, j + 10, flags, 2);
+  };
+  sblock(0, 0, 5, 0, 41, 7, 8);
+  sblock(1, 0, 9, 3, 30, 7, 0);
+  sblock(2, 0, 7, 0, 18, 3, 0);
+  feed(d, frame(1, 0x43, sig), 11);
+  assert(d.state.nav_sig_epochs == 1);
+  assert(d.state.gps_l1_signal[4].quality == 7 && d.state.gps_l1_signal[4].used);
+  assert(d.state.gps_l1_signal[4].cno == 41);
+  assert(!d.state.gps_l1_signal[8].present && !d.state.gps_l1_peak_quality[8]);
+  assert(d.state.gps_l1_peak_quality[6] == 3);
+  // Peak quality persists after the PRN drops out of a later epoch.
+  sig.resize(8 + 16);
+  sig[5] = 1;
+  sblock(0, 0, 7, 0, 20, 1, 0);
+  feed(d, frame(1, 0x43, sig), 12);
+  assert(!d.state.gps_l1_signal[4].present && d.state.gps_l1_peak_quality[4] == 7);
+  assert(d.state.gps_l1_signal[6].quality == 1 && d.state.gps_l1_peak_quality[6] == 3);
+  // Length/version mismatches are malformed, not silently accepted.
+  sig[4] = 1;
+  feed(d, frame(1, 0x43, sig), 13);
+  sat.resize(20);
+  feed(d, frame(1, 0x35, sat), 13);
+  assert(d.state.malformed == 2 && d.state.nav_sig_epochs == 2);
+}
 void testMapping() {
   ubx::Decoder d;
   identity(d);
@@ -437,6 +498,7 @@ int main() {
   testFramingAndTime();
   testNavigation();
   testRawx();
+  testSkyView();
   testMapping();
   testGpsNow();
   testMinimumDelayEstimate();

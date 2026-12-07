@@ -20,7 +20,16 @@ uses the captured group 10,23,24,25 and the unchanged DUT setup. Recheck that
 these PRNs are absent from the authentic reference observations before a new
 experiment; the selection is not valid indefinitely. The F9K has RXM-RAWX off,
 so use its NAV-SAT view (none of 10/23/24/25 were listed at 09:48 UTC on
-28 September). Use an existing RINEX
+28 September). `revive_candidates --ublox-tcp` does this from the bridge below:
+
+~~~bash
+make revive_candidates
+./revive_candidates -e "$X300_NAV_FILE" -l 21.0046121,105.8464833,17.0 \
+  --ublox-tcp 127.0.0.1:5019 --ublox-record "$X300_RUN_DIR/candidates.ubx"
+~~~
+
+Pick `OK` rows (not `LIVE_OBS`/`LIVE_WEAK`) for `-P`/`-S`. Default warmup is 36 s
+so SFRBX ephemerides arrive; observation uses NAV-SIG qualityInd >= 4. Use an existing RINEX
 archive with usable templates covering the current revive lookback (up to eight
 hours), and freeze a copy before checking or transmitting.
 

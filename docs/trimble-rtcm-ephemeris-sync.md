@@ -10,10 +10,10 @@ Use [X300 usage](x300-usage.md) and [command.md](../command.md).
 and candidate tooling. `tools/rtcm3_inspect.c` inspects RTCM. These consumers
 are separate from the X300 UBX parser and its GPS LNAV readiness checks.
 
-`revive_candidates` can use RTCM observations and ephemeris, or a manual
-`--obs-prns` list. For the present F9P setup, pass a fresh reference observation
-list rather than assuming the candidate tool can parse UBX/TCP. A RINEX remains
-the historical template source for revive.
+`revive_candidates` can use RTCM observations and ephemeris, live UBX from the
+ZED-F9K/F9P bridge (`--ublox-tcp`, NAV-SIG observations plus SFRBX ephemeris;
+added 2026-12-07), or a manual `--obs-prns` list. Trimble is no longer needed for
+candidate selection. A RINEX remains the historical template source for revive.
 
 The legacy bladeRF workflow is described in the
 [bladeRF matched-code guide](realtime-code-aligned-matched-code-bladerf.md).

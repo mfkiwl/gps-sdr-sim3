@@ -356,6 +356,43 @@ void Decoder::message(uint8_t cls, uint8_t id, const uint8_t *p, size_t n,
     state.position = next;
     ++state.pvt_epochs;
     state.valid_3d_epochs += next.valid;
+  } else if (cls == 1 && id == 0x35) {
+    // NAV-SAT: 8-byte header, 12-byte blocks; version 1 only.
+    if (n < 8 || p[4] != 1 || n != size_t(8 + 12 * p[5])) {
+      ++state.malformed;
+      return;
+    }
+    state.gps_sat.fill(SatView{});
+    for (size_t j = 8; j < n; j += 12) {
+      if (p[j] != 0 || p[j + 1] < 1 || p[j + 1] > MAX_SAT)
+        continue;
+      const uint32_t flags = u32(p + j + 8);
+      SatView v{true, bool(flags & 8), flags & 7u, p[j + 2],
+                static_cast<int8_t>(p[j + 3]), i16(p + j + 4)};
+      state.gps_sat[p[j + 1] - 1] = v;
+      auto &peak = state.gps_sat_peak_quality[p[j + 1] - 1];
+      peak = std::max(peak, v.quality);
+    }
+    state.nav_sat_received = at;
+    ++state.nav_sat_epochs;
+  } else if (cls == 1 && id == 0x43) {
+    // NAV-SIG: 8-byte header, 16-byte blocks; version 0 only.
+    if (n < 8 || p[4] != 0 || n != size_t(8 + 16 * p[5])) {
+      ++state.malformed;
+      return;
+    }
+    state.gps_l1_signal.fill(SatView{});
+    for (size_t j = 8; j < n; j += 16) {
+      // gnssId 0 sigId 0 is GPS L1 C/A; L2C/L5 are not RTCM 1004 signals.
+      if (p[j] != 0 || p[j + 2] != 0 || p[j + 1] < 1 || p[j + 1] > MAX_SAT)
+        continue;
+      SatView v{true, bool(u16(p + j + 10) & 8), p[j + 7], p[j + 6]};
+      state.gps_l1_signal[p[j + 1] - 1] = v;
+      auto &peak = state.gps_l1_peak_quality[p[j + 1] - 1];
+      peak = std::max(peak, v.quality);
+    }
+    state.nav_sig_received = at;
+    ++state.nav_sig_epochs;
   } else if (cls == 1 && id == 0x22) {
     if (n != 20) {
       ++state.malformed;

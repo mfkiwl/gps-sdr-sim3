@@ -162,8 +162,9 @@ shared jammer source -> TX conditioning -> jammertx / bladetx / x300tx -> conduc
   `player/x300_pps_time.hpp` owns labeled PPS association/monitoring;
   `player/x300_timing.hpp` owns radio timing and sender continuity.
 - **`revive_candidates`** (`tools/revive_candidates.cpp`) — scans historical
-  target ephemerides and can exclude an RTCM or manual `--obs-prns` observation
-  list. It does not read UBX and does not establish RF safety or future absence.
+  target ephemerides and excludes PRNs the reference receiver sees now: live
+  ZED-F9K/F9P UBX via the bridge (`--ublox-tcp`, NAV-SIG L1 C/A + SFRBX), legacy
+  Trimble RTCM, or manual `--obs-prns`. It does not establish RF safety or future absence.
 - **`tools/ubx_tcp_bridge.py`** — one USB owner with read-only loopback fanout;
   `--pps` polls pulse/configuration/leap metadata without changing receiver settings.
   The player, not the bridge alone, associates these labels with physical X300 edges.

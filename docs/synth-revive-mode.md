@@ -88,9 +88,12 @@ estimates. Absolute GPS-to-RF alignment remains unverified. See the
 ## PRN selection and receiver interpretation
 
 `revive_candidates` accepts a frozen RINEX, explicit GPS-calendar epoch,
-position, and optional `--obs-prns` from the reference receiver. It still has
-legacy RTCM input, but does not read UBX directly. The X300/F9P workflow uses the
-manual observed-PRN list; Trimble is not required.
+position, and an observed-PRN source: `--ublox-tcp host:port` (live ZED-F9K/F9P
+through `tools/ubx_tcp_bridge.py`), legacy Trimble RTCM, or a manual `--obs-prns`
+list. With UBX, a PRN counts as observed when NAV-SIG GPS L1 C/A reached
+qualityInd >= 4 (code locked, the RTCM 1004 equivalent) during the warmup;
+qualityInd 2-3 is reported as `LIVE_WEAK`. SFRBX subframes 1-3 fill the
+live-ephemeris column, so the default UBX warmup is 36 s. RXM-RAWX is not needed.
 
 An `OK` row is a template/selection result. Without fresh reference observations
 it does not establish absence from the live sky. Record the observation age,

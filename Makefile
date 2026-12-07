@@ -88,8 +88,8 @@ BLADE_LIBDIR=$(shell pkg-config --variable=libdir libbladeRF 2>/dev/null || echo
 bladetx: player/bladetx.cpp player/bladetx_matched.hpp player/matched_code_alignment.h player/rtcm3_nav.o gpssim-lib.o $(GPS_CA_OBJ) $(MATCHED_CODE_SOURCE_OBJ) $(MATCHED_CODE_PLAN_OBJ) $(SHA256_OBJ) gpssim.h
 	${CXX} -O3 -Wall -std=c++17 ${BLADE_CFLAGS} -isystem . player/bladetx.cpp player/rtcm3_nav.o gpssim-lib.o $(GPS_CA_OBJ) $(MATCHED_CODE_SOURCE_OBJ) $(MATCHED_CODE_PLAN_OBJ) $(SHA256_OBJ) ${BLADE_LIBS} ${LDFLAGS} -Wl,-rpath,${BLADE_LIBDIR} -o $@
 
-revive_candidates: tools/revive_candidates.cpp player/rtcm3_nav.o gpssim-lib.o $(GPS_CA_OBJ) gpssim.h
-	${CXX} -O3 -Wall -std=c++17 -isystem . tools/revive_candidates.cpp player/rtcm3_nav.o gpssim-lib.o $(GPS_CA_OBJ) ${LDFLAGS} -o $@
+revive_candidates: tools/revive_candidates.cpp player/rtcm3_nav.o player/ubx_receiver.o player/gps_lnav.o gpssim-lib.o $(GPS_CA_OBJ) gpssim.h
+	${CXX} -O3 -Wall -std=c++17 -pthread -isystem . tools/revive_candidates.cpp player/rtcm3_nav.o player/ubx_receiver.o player/gps_lnav.o gpssim-lib.o $(GPS_CA_OBJ) ${LDFLAGS} -o $@
 
 tests/test_parse_synth_revive: tests/test_parse_synth_revive.c gpssim.c gpssim.h $(GPS_CA_OBJ)
 	${CC} ${CFLAGS} -DGPS_SDR_SIM_LIB -isystem . tests/test_parse_synth_revive.c gpssim.c $(GPS_CA_OBJ) ${LDFLAGS} -o $@

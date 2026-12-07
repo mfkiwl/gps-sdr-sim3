@@ -35,6 +35,15 @@ struct Observation {
   unsigned gnss = 0, prn = 0, signal = 0, flags = 0, lock_ms = 0, cno = 0;
   double pseudorange = 0, carrier_cycles = 0, doppler = 0;
 };
+// NAV-SAT / NAV-SIG view of one GPS satellite or its L1 C/A signal.
+// quality is u-blox qualityInd: 0 none, 1 searching, 2 acquired, 3 unusable,
+// 4 code locked and time synchronized, 5-7 code and carrier locked.
+// A tracking view is not a pseudorange observation and arms nothing.
+struct SatView {
+  bool present = false, used = false;
+  unsigned quality = 0, cno = 0;
+  int elevation = 0, azimuth = 0;
+};
 struct RfBlock {
   unsigned id = 0, jamming_state = 0, antenna_status = 0, antenna_power = 0;
   unsigned noise_per_ms = 0, agc_count = 0, cw_suppression = 0;
@@ -82,6 +91,13 @@ struct Snapshot {
   gpstime_t raw_epoch{-1, 0};
   double raw_received = 0;
   std::vector<Observation> observations;
+  // Latest NAV-SAT (per satellite) and NAV-SIG (GPS L1 C/A only) epochs, plus
+  // the highest quality each PRN reached since the decoder started. These
+  // work without RXM-RAWX, which the ZED-F9K cannot enable.
+  std::array<SatView, MAX_SAT> gps_sat{}, gps_l1_signal{};
+  std::array<unsigned, MAX_SAT> gps_sat_peak_quality{}, gps_l1_peak_quality{};
+  uint64_t nav_sat_epochs = 0, nav_sig_epochs = 0;
+  double nav_sat_received = 0, nav_sig_received = 0;
   uint32_t clock_itow_ms = 0;
   int32_t clock_bias_ns = 0, clock_drift_ns_s = 0;
   double clock_received = 0;

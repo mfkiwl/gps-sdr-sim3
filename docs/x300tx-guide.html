@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>x300tx Operator Guide &amp; Command Builder — USRP X300 Mixed GPS Research</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --bg-elev: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-soft: #64748b;
+    --accent: #0284c7;
+    --accent-hover: #0369a1;
+    --accent-bg: #e0f2fe;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --purple: #6d28d9;
+    --purple-bg: #ede9fe;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+    --code-muted: #94a3b8;
+    --code-flag: #38bdf8;
+    --code-val: #a7f3d0;
+    --code-cmd: #f8fafc;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+    --radius: 10px;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --bg-elev: #111827;
+    --bg-subtle: #1e293b;
+    --border: #1f2937;
+    --border-strong: #334155;
+    --text: #f1f5f9;
+    --text-muted: #cbd5e1;
+    --text-soft: #94a3b8;
+    --accent: #38bdf8;
+    --accent-hover: #7dd3fc;
+    --accent-bg: rgba(56, 189, 248, 0.14);
+    --ok: #4ade80;
+    --ok-bg: rgba(74, 222, 128, 0.14);
+    --warn: #fbbf24;
+    --warn-bg: rgba(251, 191, 36, 0.14);
+    --danger: #f87171;
+    --danger-bg: rgba(248, 113, 113, 0.15);
+    --purple: #c4b5fd;
+    --purple-bg: rgba(196, 181, 253, 0.14);
+    --code-bg: #020617;
+    --code-text: #e2e8f0;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 14.5px;
+  }
+
+  /* Layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 256px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--bg-elev);
+    border-right: 1px solid var(--border);
+    padding: 20px 16px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-title {
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-bg);
+    flex-shrink: 0;
+  }
+  .brand-sub {
+    font-size: 11.5px;
+    color: var(--text-soft);
+    margin-top: 2px;
+    font-family: var(--mono);
+  }
+
+  .theme-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .nav-group-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-soft);
+    font-weight: 700;
+    margin: 0 0 6px 8px;
+  }
+  .nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .nav-list a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    border-radius: 7px;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: background 0.12s, color 0.12s;
+  }
+  .nav-list a:hover {
+    background: var(--bg-subtle);
+    color: var(--text);
+  }
+  .nav-list a.active {
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--text-soft);
+    line-height: 1.5;
+  }
+  .sidebar-footer code { font-size: 11px; }
+
+  .main {
+    padding: 28px 36px 80px;
+    max-width: 1160px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* Headings & sections */
+  section {
+    margin-bottom: 44px;
+    scroll-margin-top: 24px;
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h3 {
+    margin: 18px 0 8px;
+    font-size: 15.5px;
+    line-height: 1.35;
+  }
+  p { margin: 0 0 12px; color: var(--text-muted); }
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--bg-subtle);
+    padding: 1.5px 5px;
+    border-radius: 5px;
+    color: var(--text);
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .badge-info { background: var(--accent-bg); color: var(--accent); }
+  .badge-ok { background: var(--ok-bg); color: var(--ok); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); }
+  .badge-danger { background: var(--danger-bg); color: var(--danger); }
+  .badge-purple { background: var(--purple-bg); color: var(--purple); }
+  .badge-neutral { background: var(--bg-subtle); color: var(--text-muted); }
+
+  /* Cards & callouts */
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .callout {
+    border-radius: var(--radius);
+    padding: 13px 16px;
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+    margin: 14px 0;
+    font-size: 13.5px;
+    background: var(--bg-elev);
+  }
+  .callout strong { color: var(--text); }
+  .callout-warn { border-left-color: var(--warn); background: var(--warn-bg); }
+  .callout-danger { border-left-color: var(--danger); background: var(--danger-bg); }
+  .callout-info { border-left-color: var(--accent); background: var(--accent-bg); }
+  .callout-ok { border-left-color: var(--ok); background: var(--ok-bg); }
+  .callout p { margin: 4px 0 0; color: var(--text); }
+
+  /* Quick stats */
+  .stat-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .stat-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-soft);
+    font-weight: 700;
+  }
+  .stat-value {
+    font-family: var(--mono);
+    font-size: 14.5px;
+    font-weight: 700;
+    margin-top: 3px;
+    color: var(--text);
+  }
+  .stat-sub {
+    font-size: 12px;
+    color: var(--text-soft);
+    margin-top: 2px;
+  }
+
+  /* Code blocks */
+  .code-wrap {
+    position: relative;
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: var(--radius);
+    border: 1px solid #1e293b;
+    overflow: hidden;
+    margin: 10px 0 14px;
+  }
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 12px;
+    color: var(--code-muted);
+  }
+  .code-head-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-weight: 600;
+    color: #cbd5e1;
+  }
+  .code-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  pre {
+    margin: 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 12.8px;
+    line-height: 1.6;
+    white-space: pre;
+  }
+  pre.wrap { white-space: pre-wrap; word-break: break-all; }
+
+  .copy-btn {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .copy-btn:hover { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; }
+  .copy-btn.copied { background: #15803d; border-color: #22c55e; color: #ffffff; }
+
+  .toggle-btn {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: transparent;
+    color: #cbd5e1;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .toggle-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+  .toggle-btn.active { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #fff; }
+
+  /* Builder UI */
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 16px;
+  }
+  .preset-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.12s;
+  }
+  .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .preset-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+  .preset-btn.active .preset-tag {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+  }
+  .preset-tag {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--bg-subtle);
+    color: var(--text-soft);
+    text-transform: uppercase;
+  }
+
+  .builder-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .field-group {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 13px 14px;
+  }
+  .field-group-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-soft);
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 9px;
+  }
+  .form-row.single { grid-template-columns: 1fr; }
+  .form-row:last-child { margin-bottom: 0; }
+  label.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  label.field small {
+    font-weight: 400;
+    color: var(--text-soft);
+    font-size: 11px;
+  }
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    padding: 6px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-bg);
+  }
+  input:disabled, select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .check-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  label.check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .check input { width: 15px; height: 15px; accent-color: var(--accent); }
+
+  .validation-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .val-item {
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 500;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .val-err { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(185, 28, 28, 0.25); }
+  .val-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(180, 83, 9, 0.25); }
+  .val-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid rgba(21, 128, 61, 0.25); }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 9px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: var(--bg-subtle);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-soft);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(2, 132, 199, 0.03); }
+
+  /* Filter & search */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .search-input {
+    flex: 1;
+    min-width: 220px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+    color: var(--text);
+    font-size: 13.5px;
+  }
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+    color: var(--text-muted);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* Steps */
+  .step {
+    position: relative;
+    padding-left: 38px;
+    margin-bottom: 22px;
+  }
+  .step::before {
+    content: "";
+    position: absolute;
+    left: 13px;
+    top: 28px;
+    bottom: -16px;
+    width: 2px;
+    background: var(--border);
+  }
+  .step:last-child::before { display: none; }
+  .step-num {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .step-head h3 { margin: 0; }
+
+  /* Diagram */
+  .diagram-box {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    overflow-x: auto;
+  }
+  .diagram-box svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+
+  /* Formula */
+  .formula {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    padding: 14px 18px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text);
+    overflow-x: auto;
+    margin: 12px 0;
+  }
+
+  /* Matrix marks */
+  .m-yes { color: var(--ok); font-weight: 700; }
+  .m-no { color: var(--danger); font-weight: 700; }
+  .m-opt { color: var(--text-soft); font-weight: 600; }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    .main { padding: 20px 16px 60px; }
+    .builder-grid, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div>
+        <div class="brand-title"><span class="brand-dot"></span> x300tx Docs</div>
+        <div class="brand-sub">player/x300tx.cpp</div>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button" title="Toggle Light/Dark theme">Dark</button>
+    </div>
+
+    <nav>
+      <div class="nav-group-title">Start Here</div>
+      <ul class="nav-list">
+        <li><a href="#overview" class="active">Bench Overview &amp; Wiring</a></li>
+        <li><a href="#builder">Interactive Command Builder</a></li>
+        <li><a href="#runbook">Copy-Paste Runbook</a></li>
+      </ul>
+    </nav>
+
+    <nav>
+      <div class="nav-group-title">Reference</div>
+      <ul class="nav-list">
+        <li><a href="#dataset-28-09">sp-partial-28-09 &amp; note.txt</a></li>
+        <li><a href="#timing-model">PPS &amp; Delay Timing Model</a></li>
+        <li><a href="#options">All CLI Options Reference</a></li>
+        <li><a href="#matrix">Mode Compatibility Matrix</a></li>
+      </ul>
+    </nav>
+
+    <nav>
+      <div class="nav-group-title">Operations</div>
+      <ul class="nav-list">
+        <li><a href="#manifest">Manifest Verification</a></li>
+        <li><a href="#troubleshooting">Troubleshooting &amp; Errors</a></li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div><strong>Research Repo:</strong> <code>gps-sdr-sim</code></div>
+      <div><strong>Main TX:</strong> X300 RF B (<code>--channel 1</code>, <code>TX/RX</code>)</div>
+      <div><strong>Refs:</strong> PRS10C 10 MHz + ZED-F9K/F9P PPS</div>
+      <div>Single-file offline docs · Zero external deps</div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- OVERVIEW -->
+    <section id="overview">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <span class="badge badge-info">USRP X300 · RF B (ch 1)</span>
+        <span class="badge badge-purple">PRS10C Rubidium 10 MHz</span>
+        <span class="badge badge-ok">ZED-F9K / F9P Hardware PPS</span>
+        <span class="badge badge-warn">Controlled RF Research Only</span>
+      </div>
+      <h1><code>x300tx</code> Operator Guide &amp; Command Builder</h1>
+      <p>
+        Practical, copy-paste documentation for <code>player/x300tx.cpp</code> tailored to mixed authentic + spoofed GPS L1 C/A dataset collection
+        (such as <code>sp-partial-28-09</code> for dual-receiver AoA spoofing detection). Uses a single-process UHD transmitter locked to an external
+        <strong>PRS10C 10 MHz Rubidium reference</strong> and <strong>live-sky ZED-F9K/F9P 1 PPS + UBX metadata</strong>, transmitting revived target PRNs on
+        <strong>USRP X300 Channel 1 (RF B, TX/RX)</strong>.
+      </p>
+
+      <div class="grid-4" style="margin: 16px 0;">
+        <div class="stat-card">
+          <div class="stat-label">TX Channel &amp; Port</div>
+          <div class="stat-value">--channel 1 · TX/RX</div>
+          <div class="stat-sub">USRP X300 RF B @ 192.168.10.2</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">RF Carrier &amp; Rate</div>
+          <div class="stat-value">1575.42 MHz · 2.5 Msps</div>
+          <div class="stat-sub">Exact divide of 200 MHz X300 clock</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Clock &amp; PPS Sources</div>
+          <div class="stat-value">PRS10C + F9K/F9P</div>
+          <div class="stat-sub"><code>external</code> 10 MHz + <code>--gps-pps</code></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Hanoi Provisional DUT</div>
+          <div class="stat-value">21.0046121, 105.8464833</div>
+          <div class="stat-sub">h = 17.0 m · trial delay 8.96 µs</div>
+        </div>
+      </div>
+
+      <div class="callout callout-warn">
+        <strong>Controlled RF &amp; Alignment Boundary</strong>
+        <p>
+          Normal <code>x300tx</code> revive mode has <strong>no software RF interlock</strong>. Transmit only over a qualified conducted path with measured attenuation and DC isolation, or verified RF shielding — never open-air GPS transmission.
+          Passing <code>--check-pps</code> establishes <strong>hardware PPS-to-GPS epoch association</strong> (<code>pps_epoch_association_verified=true</code>), <em>not</em> calibrated absolute RF arrival timing (<code>gps_alignment_verified</code> and <code>rf_alignment_verified</code> remain <code>false</code>).
+          Always run <code>--check-start</code> before transmitting and keep <code>--gain 0</code> / attenuation evaluated at the DUT input plane.
+        </p>
+      </div>
+
+      <h3>Hardware Bench Wiring (<code>sp-partial-28-09</code> Topology)</h3>
+      <div class="diagram-box">
+        <svg viewBox="0 0 980 265" width="980" height="265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="USRP X300 Rubidium and ZED-F9K PPS bench wiring diagram">
+          <defs>
+            <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+            </marker>
+            <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+            </marker>
+            <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+            </marker>
+            <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+            </marker>
+          </defs>
+
+          <!-- PRS10C -->
+          <rect x="16" y="18" width="210" height="72" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/>
+          <text x="121" y="42" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#4c1d95">SRS PRS10C Rubidium</text>
+          <text x="121" y="60" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#5b21b6">10 MHz Frequency Ref</text>
+          <text x="121" y="77" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#6d28d9">Independent of F9K PPS</text>
+
+          <!-- ZED-F9K / F9P -->
+          <rect x="16" y="122" width="210" height="124" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+          <text x="121" y="146" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">Live-Sky ZED-F9K / F9P</text>
+          <text x="121" y="164" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#166534">ID 254de24f5d (F9K)</text>
+          <text x="121" y="182" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#166534">/dev/cu.usbmodem111201</text>
+          <text x="121" y="202" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#15803d">Authentic sky antenna ONLY</text>
+          <text x="121" y="218" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#15803d">(isolated from revive TX)</text>
+          <text x="121" y="234" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#166534">TIMEPULSE0: 1 Hz rising</text>
+
+          <!-- Host MacBook -->
+          <rect x="308" y="156" width="246" height="90" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+          <text x="431" y="179" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0c4a6e">Host Mac (UHD 4.10 + Bridge)</text>
+          <text x="431" y="198" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.8" fill="#0369a1">ubx_tcp_bridge.py --pps :5019</text>
+          <text x="431" y="216" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.8" fill="#0369a1">./x300tx --ublox-time-tcp --gps-pps</text>
+          <text x="431" y="234" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#075985">Frozen RINEX (-e hour2710.26n) · SNTP &lt; 0.2s</text>
+
+          <!-- USRP X300 -->
+          <rect x="445" y="18" width="235" height="106" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="1.8"/>
+          <text x="562" y="41" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">USRP X300 (192.168.10.2)</text>
+          <text x="562" y="60" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#334155">REF IN: external · PPS IN: external</text>
+          <text x="562" y="79" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#b45309">RF B: --channel 1 --antenna TX/RX</text>
+          <text x="562" y="98" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#334155">L1 1575.42 MHz · 2.5 Msps · 0 dB</text>
+          <text x="562" y="114" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#475569">200 MHz master clock · SC16 IQ</text>
+
+          <!-- DUT Pair -->
+          <rect x="752" y="34" width="212" height="130" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+          <text x="858" y="58" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#78350f">Controlled RF / AoA DUTs</text>
+          <text x="858" y="78" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#92400e">COM3 + COM4 (Dual F9P)</text>
+          <text x="858" y="96" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.8" fill="#92400e">Mixed: Live Sky + Revive PRNs</text>
+          <text x="858" y="114" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#92400e">RXM-RAWX ON on BOTH DUTs</text>
+          <text x="858" y="132" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#b45309">Angles: 30° / 60° / 90°</text>
+          <text x="858" y="149" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#b45309">Feeds angle/ AoA detector</text>
+
+          <!-- Arrows -->
+          <!-- PRS10C -> X300 REF IN -->
+          <path d="M 226 48 L 441 48" stroke="#7c3aed" stroke-width="2" fill="none" marker-end="url(#arr-purple)"/>
+          <text x="333" y="40" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#6d28d9">10 MHz → REF IN</text>
+
+          <!-- F9K TIMEPULSE0 -> X300 PPS IN -->
+          <path d="M 226 144 L 315 144 L 315 86 L 441 86" stroke="#16a34a" stroke-width="2" fill="none" marker-end="url(#arr-green)"/>
+          <text x="378" y="78" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#15803d">TIMEPULSE0 → PPS IN</text>
+
+          <!-- F9K USB -> Host -->
+          <path d="M 226 202 L 304 202" stroke="#0284c7" stroke-width="2" fill="none" marker-end="url(#arr-blue)"/>
+          <text x="265" y="194" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0369a1">USB UBX</text>
+
+          <!-- Host -> X300 Ethernet -->
+          <path d="M 554 185 L 615 185 L 615 128" stroke="#0284c7" stroke-width="2" fill="none" marker-end="url(#arr-blue)"/>
+          <text x="646" y="176" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0369a1">1GbE/10GbE</text>
+          <text x="646" y="190" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#0369a1">80 Mb/s IQ</text>
+
+          <!-- X300 RF B -> DUT -->
+          <path d="M 680 76 L 748 76" stroke="#d97706" stroke-width="2.4" fill="none" marker-end="url(#arr-amber)"/>
+          <text x="714" y="66" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#b45309">RF B</text>
+          <text x="714" y="92" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" fill="#b45309">Controlled</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE COMMAND BUILDER -->
+    <section id="builder">
+      <h2>Interactive <code>x300tx</code> Command Builder</h2>
+      <p>
+        Pick a preset matching your task, tweak only the fields you need (like PRNs, RINEX file, or delay trial), and copy the validated command.
+        Validation rules mirror <code>player/x300tx.cpp</code> so incompatible flag combinations are caught before you run them.
+      </p>
+
+      <div class="card">
+        <div class="field-group-title" style="margin-bottom:8px;">1. Choose a Preset</div>
+        <div class="preset-bar" id="presetBar">
+          <button type="button" class="preset-btn active" data-preset="revive-stream">
+            Main: Revive Stream (sp-partial-28-09) <span class="preset-tag">TX</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="revive-check-start">
+            Revive Preflight (--check-start) <span class="preset-tag">No RF</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="revive-baseline-180">
+            Baseline 180s (delay=0) <span class="preset-tag">TX</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="check-pps">
+            Verify PPS (--check-pps) <span class="preset-tag">No RF</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="check-time">
+            Verify UBX Time (--check-time) <span class="preset-tag">No UHD</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="check-sync">
+            Verify X300 Ref/PPS (--check-sync) <span class="preset-tag">No RF</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="revive-dry-run">
+            Offline Waveform (--dry-run) <span class="preset-tag">No UHD</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="frozen-rinex">
+            Frozen RINEX Static TX <span class="preset-tag">TX</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="live-ubx-nav">
+            Live UBX Nav (--ublox-tcp) <span class="preset-tag">TX</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="matched-code">
+            Matched-Code Interference <span class="preset-tag">Gated TX</span>
+          </button>
+        </div>
+
+        <div class="builder-grid">
+          <!-- Mode & Source -->
+          <div class="field-group">
+            <div class="field-group-title">Mode &amp; Time Source</div>
+            <div class="form-row">
+              <label class="field">
+                Operating Mode
+                <select id="b-mode">
+                  <option value="revive-tx">Live Time + Frozen RINEX TX (--ublox-time-tcp)</option>
+                  <option value="revive-check-start">Live Time Preflight (--check-start, no RF)</option>
+                  <option value="revive-dry-run">Live Time Offline Dry-Run (--dry-run)</option>
+                  <option value="check-pps">Hardware PPS Check (--check-pps, no RF)</option>
+                  <option value="check-time">UBX Time Check (--check-time, no UHD)</option>
+                  <option value="check-ublox">UBX Receiver Probe (--check-ublox, no UHD)</option>
+                  <option value="check-sync">X300 Sync Check (--check-sync, no RF)</option>
+                  <option value="live-nav-tx">Live UBX Nav TX (--ublox-tcp, no revive)</option>
+                  <option value="frozen-tx">Frozen RINEX TX (explicit epoch)</option>
+                  <option value="matched-code">Matched-Code Jammer (fail-closed)</option>
+                </select>
+              </label>
+              <label class="field">
+                UBX Bridge Endpoint
+                <input type="text" id="b-ublox-ep" value="127.0.0.1:5019" placeholder="127.0.0.1:5019" />
+              </label>
+            </div>
+            <div class="form-row">
+              <label class="field">
+                Duration / Run Type
+                <select id="b-run-type">
+                  <option value="stream">Continuous (--stream)</option>
+                  <option value="finite">Finite (-d seconds)</option>
+                </select>
+              </label>
+              <label class="field">
+                Duration <code>-d</code> (s)
+                <input type="number" id="b-duration" value="180" step="1" min="0.1" />
+              </label>
+            </div>
+            <div class="check-row">
+              <label class="check"><input type="checkbox" id="b-gps-pps" checked /> Use <code>--gps-pps</code> (F9K/F9P PPS)</label>
+              <label class="check"><input type="checkbox" id="b-dry-run" /> <code>--dry-run</code> (offline)</label>
+            </div>
+          </div>
+
+          <!-- X300 RF Hardware -->
+          <div class="field-group">
+            <div class="field-group-title">USRP X300 RF &amp; Reference Hardware</div>
+            <div class="form-row">
+              <label class="field">
+                X300 IP <code>--addr</code>
+                <input type="text" id="b-addr" value="192.168.10.2" />
+              </label>
+              <label class="field">
+                TX Channel <code>--channel</code>
+                <select id="b-channel">
+                  <option value="1" selected>1 (RF B — Main Bench)</option>
+                  <option value="0">0 (RF A — Default)</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-row">
+              <label class="field">
+                Antenna <code>--antenna</code>
+                <input type="text" id="b-antenna" value="TX/RX" />
+              </label>
+              <label class="field">
+                TX Gain <code>--gain</code> (dB)
+                <input type="number" id="b-gain" value="0" step="0.5" />
+              </label>
+            </div>
+            <div class="form-row">
+              <label class="field">
+                Sample Rate <code>--rate</code> (Hz)
+                <input type="number" id="b-rate" value="2500000" step="100000" />
+              </label>
+              <label class="field">
+                Clock &amp; Time Source
+                <select id="b-clk">
+                  <option value="external" selected>external (PRS10C + F9K PPS)</option>
+                  <option value="gpsdo">gpsdo (internal GPSDO)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <!-- Timing & PPS Controls -->
+          <div class="field-group">
+            <div class="field-group-title">PPS, Delays &amp; Buffering</div>
+            <div class="form-row">
+              <label class="field">
+                <code>--pps-host-utc-bound-sec</code> <small>(0, 0.25]</small>
+                <input type="number" id="b-utc-bound" value="0.2" step="0.01" min="0.01" max="0.25" />
+              </label>
+              <label class="field">
+                <code>--ublox-warmup-sec</code> <small>default 60</small>
+                <input type="number" id="b-warmup" value="" placeholder="60 (or 15)" step="1" min="1" max="300" />
+              </label>
+            </div>
+            <div class="form-row">
+              <label class="field">
+                <code>--tx-path-delay-sec</code> <small>0 or 0.00000896</small>
+                <input type="text" id="b-tx-delay" value="0.00000896" />
+              </label>
+              <label class="field">
+                <code>--sky-path-delay-sec</code> <small>default 0</small>
+                <input type="text" id="b-sky-delay" value="0" />
+              </label>
+            </div>
+            <div class="form-row">
+              <label class="field">
+                <code>--start-lead-sec</code> <small>0.02..60</small>
+                <input type="number" id="b-lead" value="2" step="0.5" min="0.02" max="60" />
+              </label>
+              <label class="field">
+                <code>--prebuffer</code> <small>1..50 epochs (100ms ea)</small>
+                <input type="number" id="b-prebuffer" value="50" step="5" min="1" max="50" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Scenario, PRNs & Artifacts -->
+          <div class="field-group">
+            <div class="field-group-title">Scenario, PRNs &amp; Output</div>
+            <div class="form-row">
+              <label class="field">
+                RINEX Nav <code>-e</code>
+                <input type="text" id="b-nav" value="hour2710.26n" />
+              </label>
+              <label class="field">
+                Location <code>-l</code> <small>lat,lon,alt (m)</small>
+                <input type="text" id="b-loc" value="21.0046121,105.8464833,17.0" />
+              </label>
+            </div>
+            <div class="form-row">
+              <label class="field">
+                Target PRNs <code>-P</code>
+                <input type="text" id="b-prns" value="10,23,28,32" placeholder="10,23,28,32" />
+              </label>
+              <label class="field">
+                Synth Spec <code>-S</code>
+                <input type="text" id="b-synth" value="10:revive,23:revive,28:revive,32:revive" />
+              </label>
+            </div>
+            <div class="check-row" style="margin-bottom:8px;">
+              <label class="check"><input type="checkbox" id="b-auto-revive" checked /> Auto-generate <code>PRN:revive</code> from <code>-P</code></label>
+            </div>
+            <div class="form-row">
+              <label class="field">
+                Manifest JSON <code>--manifest</code> <small>blank = auto unique</small>
+                <input type="text" id="b-manifest" value="" placeholder="auto (x300tx-ublox-*.json)" />
+              </label>
+              <label class="field">
+                Explicit Epoch <code>-t</code> <small>frozen/matched only</small>
+                <input type="text" id="b-epoch" value="" placeholder="2026/09/28,10:00:00" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conditional Matched-Code Extra Fields -->
+        <div class="field-group" id="matchedFields" style="display:none; margin-bottom:14px;">
+          <div class="field-group-title">Matched-Code Fail-Closed Parameters <span class="badge badge-danger">Required for Live Matched-Code</span></div>
+          <div class="form-row">
+            <label class="field">
+              <code>--matched-code-amplitude</code> <small>(0, 1]</small>
+              <input type="number" id="b-mc-amp" value="0.25" step="0.05" min="0.01" max="1" />
+            </label>
+            <label class="field">
+              <code>--matched-code-phase-seed</code> <small>uint64</small>
+              <input type="number" id="b-mc-seed" value="42" step="1" min="0" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="field">
+              <code>--trajectory</code> <small>CSV path</small>
+              <input type="text" id="b-mc-traj" value="analysis-output/matched-traj.csv" />
+            </label>
+            <label class="field">
+              <code>--calibration-id</code> <small>Required for live TX</small>
+              <input type="text" id="b-mc-cal" value="bench-conducted-cal-01" />
+            </label>
+          </div>
+          <div class="check-row">
+            <label class="check"><input type="checkbox" id="b-mc-confirm" checked /> <code>--confirm-controlled-rf</code> (conducted/shielded RF acknowledged)</label>
+          </div>
+        </div>
+
+        <!-- Live Validation -->
+        <div class="validation-box" id="validationBox"></div>
+
+        <!-- Generated Command Output -->
+        <div class="code-wrap" style="margin-bottom:0;">
+          <div class="code-head">
+            <div class="code-head-left">
+              <span id="cmdStatusBadge" class="badge badge-danger">TRANSMITS RF</span>
+              <span>Generated Command</span>
+            </div>
+            <div class="code-actions">
+              <button type="button" class="toggle-btn active" id="fmtMulti">Multi-line</button>
+              <button type="button" class="toggle-btn" id="fmtSingle">One-liner</button>
+              <button type="button" class="copy-btn" data-copy-target="generatedCmd">Copy</button>
+            </div>
+          </div>
+          <pre id="generatedCmd"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP-BY-STEP RUNBOOK -->
+    <section id="runbook">
+      <h2>Step-by-Step Copy-Paste Runbook (Mixed-Signal AoA Session)</h2>
+      <p>
+        Standard sequence for running a controlled mixed authentic + revive experiment on <strong>USRP X300 RF B (Channel 1)</strong>
+        with <strong>PRS10C 10 MHz</strong> + <strong>ZED-F9K/F9P PPS</strong>, matching <code>command.md</code> and <code>note.txt</code>.
+      </p>
+
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-head">
+          <h3>Build, Enumerate Serial Port &amp; Verify Host UTC Bound</h3>
+          <span class="badge badge-ok">No RF</span>
+        </div>
+        <p>
+          Confirm the F9K/F9P USB port (ports can re-enumerate across reboots) and check that host UTC error + uncertainty is strictly below <code>0.2 s</code>.
+        </p>
+        <div class="code-wrap">
+          <div class="code-head">
+            <div class="code-head-left">Terminal 1 — Setup &amp; Host Clock Check</div>
+            <button type="button" class="copy-btn" data-copy-target="step1Code">Copy</button>
+          </div>
+          <pre id="step1Code">make x300tx revive_candidates
+/usr/bin/python3 -m serial.tools.list_ports -v
+
+# Read-only UTC check: |offset| + uncertainty must be &lt; 0.2 s
+sntp -t 3 time.apple.com</pre>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-head">
+          <h3>Start Read-Only UBX TCP Bridge with <code>--pps</code></h3>
+          <span class="badge badge-ok">No RF</span>
+          <span class="badge badge-info">Keep Running in Terminal 1</span>
+        </div>
+        <p>
+          Single USB owner with read-only loopback fanout on port <code>5019</code>. Adding <code>--pps</code> polls <code>TIM-TP</code> (10 Hz), <code>CFG-TP5</code>, <code>CFG-VALGET</code> (F9K fallback), and <code>NAV-TIMELS</code> without modifying receiver settings.
+          <em>Note:</em> After F9K power-up, PPS edges and <code>TIM-TP</code> only begin once leap seconds lock (~5–7 min on 28 Sep).
+        </p>
+        <div class="code-wrap">
+          <div class="code-head">
+            <div class="code-head-left">Terminal 1 — UBX Bridge (replace serial port if changed)</div>
+            <button type="button" class="copy-btn" data-copy-target="step2Code">Copy</button>
+          </div>
+          <pre id="step2Code">/usr/bin/python3 tools/ubx_tcp_bridge.py \
+  --serial /dev/cu.usbmodem111201 \
+  --baud 115200 \
+  --host 127.0.0.1 \
+  --port 5019 \
+  --pps</pre>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-head">
+          <h3>Verify Receiver Time &amp; Hardware PPS Pairing</h3>
+          <span class="badge badge-ok">No RF</span>
+          <span class="badge badge-warn">Resets X300 local counter</span>
+        </div>
+        <p>
+          First confirm GPS time &amp; receiver ID without opening UHD (<code>--check-time</code>), then verify PRS10C external lock + 3 consecutive hardware PPS edges paired with <code>TIM-TP</code> labels (<code>--check-pps</code>).
+        </p>
+        <div class="code-wrap">
+          <div class="code-head">
+            <div class="code-head-left">Terminal 2 — Receiver &amp; PPS Checks</div>
+            <button type="button" class="copy-btn" data-copy-target="step3Code">Copy</button>
+          </div>
+          <pre id="step3Code"># 1. Receiver time &amp; identity only (no UHD)
+./x300tx --check-time --ublox-tcp 127.0.0.1:5019 --ublox-warmup-sec 15
+
+# 2. PRS10C lock + F9K/F9P PPS epoch association (no TX streamer, 0 samples sent)
+./x300tx --check-pps --ublox-tcp 127.0.0.1:5019 \
+  --addr 192.168.10.2 \
+  --clock-source external --time-source external \
+  --pps-host-utc-bound-sec 0.2 \
+  --ublox-warmup-sec 15</pre>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-head">
+          <h3>Freeze RINEX Navigation &amp; Select Absent Target PRNs</h3>
+          <span class="badge badge-ok">Offline Prep</span>
+        </div>
+        <p>
+          Freeze a copy of the broadcast RINEX covering up to 8 hours of revive lookback (e.g. CDDIS hourly <code>hour2710.26n</code>).
+          Confirm the target PRN group (e.g. <code>10,23,28,32</code> or <code>18,23,24,32</code>) is <strong>not</strong> currently visible in authentic live sky.
+          <code>revive_candidates --ublox-tcp</code> reads the live F9K through the same bridge (no Trimble, no network needed):
+          a PRN is <code>LIVE_OBS</code> when <code>NAV-SIG</code> GPS L1 C/A reached <code>qualityInd</code> &ge; 4 (code locked, the RTCM 1004 equivalent) during the warmup,
+          and <code>LIVE_WEAK</code> when it was only acquired (<code>qualityInd</code> 2&ndash;3). Pick <code>-P</code> PRNs from <code>OK</code> rows only.
+        </p>
+        <p>
+          The default 36 s warmup also decodes <code>SFRBX</code> subframes 1&ndash;3 (repeated every 30 s) into the <code>Eph</code>/<code>UBX_now</code> columns, a cross-check against the RINEX.
+          Status and ranking do not depend on them, so <code>--ublox-warmup-sec 5</code> gives the same <code>OK</code> list faster. <code>RXM-RAWX</code> is not needed.
+          The list is valid only for the moment it was taken; rerun it right before each experiment.
+        </p>
+        <div class="code-wrap">
+          <div class="code-head">
+            <div class="code-head-left">Terminal 2 — Freeze RINEX &amp; Scan Revive Candidates</div>
+            <button type="button" class="copy-btn" data-copy-target="step4Code">Copy</button>
+          </div>
+          <pre id="step4Code">mkdir -p analysis-output/runs
+X300_RUN_DIR="$(mktemp -d "$PWD/analysis-output/runs/revive-XXXXXX")"
+cp hour2710.26n "$X300_RUN_DIR/navigation.26n"
+X300_NAV_FILE="$X300_RUN_DIR/navigation.26n"
+shasum -a 256 "$X300_NAV_FILE"
+
+# Scan revive candidates, excluding PRNs the live F9K sees now (bridge from step 2)
+./revive_candidates -e "$X300_NAV_FILE" -l 21.0046121,105.8464833,17.0 \
+  --ublox-tcp 127.0.0.1:5019 --ublox-record "$X300_RUN_DIR/candidates.ubx"
+
+# Re-run later from the recording, or fall back to a manual exclusion list:
+# ./revive_candidates -e "$X300_NAV_FILE" -l 21.0046121,105.8464833,17.0 --ublox-replay "$X300_RUN_DIR/candidates.ubx"
+# ./revive_candidates -e "$X300_NAV_FILE" -l 21.0046121,105.8464833,17.0 --obs-prns 3,4,16,26,27</pre>
+        </div>
+        <div class="code-wrap">
+          <div class="code-head">
+            <div class="code-head-left">Example output — F9K live sky, 2026-12-07 03:05 UTC, <code>hour3410.26n</code></div>
+            <button type="button" class="copy-btn" data-copy-target="step4Out">Copy</button>
+          </div>
+          <pre id="step4Out">UBX: 127.0.0.1:5019 warmup=36.0s module=ZED-F9K id=254de24f5d sfrbx_prns=9 obs_prns=9 weak_prns=0 nav_sig_epochs=36
+Live observed NAV-SIG L1C/A q&gt;=4 PRNs: 3,4,16,26,27,28,29,31,32
+Live weak (acquired, not code locked) PRNs: (none)
+Live ephemeris SFRBX PRNs: 3,4,16,26,27,28,29,31,32
+
+| Rank | Prn |  Status   | Obs | Eph |  Rinex_now |   UBX_now  |   Scan_h   |   Scan_EL  |  Scan_TOE   |
+|    1 |  10 | OK        | -   | -   |       -0.6 |        nan |       3.09 |       81.0 | 2448:086400 |
+|    2 |  23 | OK        | -   | -   |      -24.7 |        nan |       3.09 |       46.4 | 2448:086400 |
+|    3 |  25 | OK        | -   | -   |      -13.0 |        nan |       3.09 |       46.3 | 2448:086400 |
+|    4 |  13 | OK        | -   | -   |      -38.6 |        nan |       3.09 |       21.8 | 2448:086400 |
+|    5 |  26 | LIVE_OBS  | Y   | Y   |       70.7 |       70.7 |       1.09 |       73.7 | 2448:093600 |
+...
+# PRN 10 had just set (-0.6 deg); 23 and 25 were the safer picks at that moment.</pre>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-head">
+          <h3>Run No-RF Preflight (<code>--check-start</code>)</h3>
+          <span class="badge badge-ok">No RF</span>
+        </div>
+        <p>
+          Exercises full PPS association, historical template lookup, IQ rendering, prebuffer fill, and start deadline verification — without creating a UHD TX streamer.
+        </p>
+        <div class="code-wrap">
+          <div class="code-head">
+            <div class="code-head-left">Terminal 2 — Preflight Check on RF B (ch 1)</div>
+            <button type="button" class="copy-btn" data-copy-target="step5Code">Copy</button>
+          </div>
+          <pre id="step5Code">./x300tx --ublox-time-tcp 127.0.0.1:5019 \
+  --gps-pps --pps-host-utc-bound-sec 0.2 \
+  --tx-path-delay-sec 0.00000896 --sky-path-delay-sec 0 \
+  -e "$X300_NAV_FILE" -l 21.0046121,105.8464833,17.0 \
+  -P 10,23,28,32 -S 10:revive,23:revive,28:revive,32:revive \
+  --addr 192.168.10.2 --channel 1 --antenna TX/RX \
+  --clock-source external --time-source external \
+  --rate 2500000 --gain 0 -d 180 --start-lead-sec 2 --prebuffer 50 \
+  --check-start \
+  --manifest "$X300_RUN_DIR/check-start.json"</pre>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-head">
+          <h3>Transmit Mixed-Signal Revive Burst (Controlled RF)</h3>
+          <span class="badge badge-danger">TRANSMITS RF · RF B</span>
+        </div>
+        <p>
+          Start recording <strong>both DUT receivers</strong> (<code>COM3</code> &amp; <code>COM4</code>, with <code>RXM-RAWX</code> enabled on both) <em>before</em> launching TX and keep recording a short sky-only tail after TX stops.
+          For baseline vs. delay comparison, start with <code>--tx-path-delay-sec 0 -d 180</code>; for continuous AoA angle sweeps as in <code>sp-partial-28-09</code> / <code>note.txt</code>, use <code>--tx-path-delay-sec 0.00000896 --stream</code> (Ctrl-C to stop cleanly).
+        </p>
+        <div class="code-wrap">
+          <div class="code-head">
+            <div class="code-head-left">Terminal 2 — Main Streaming TX (Exact sp-partial-28-09 / note.txt Command)</div>
+            <button type="button" class="copy-btn" data-copy-target="step6Code">Copy</button>
+          </div>
+          <pre id="step6Code">./x300tx --ublox-time-tcp 127.0.0.1:5019 \
+  --gps-pps --pps-host-utc-bound-sec 0.2 \
+  --tx-path-delay-sec 0.00000896 --sky-path-delay-sec 0 \
+  -e hour2710.26n -l 21.0046121,105.8464833,17.0 \
+  -P 10,23,28,32 -S 10:revive,23:revive,28:revive,32:revive \
+  --addr 192.168.10.2 --channel 1 --antenna TX/RX \
+  --clock-source external --time-source external \
+  --rate 2500000 --gain 0 --start-lead-sec 2 --prebuffer 50 \
+  --stream</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- DATASET 28-09 & NOTE.TXT -->
+    <section id="dataset-28-09">
+      <h2>Campaign Reference: <code>sp-partial-28-09</code> &amp; <code>note.txt</code></h2>
+      <p>
+        Summary of the 28 September 2026 mixed-signal AoA collection runs logged in <code>note.txt</code> and stored under
+        <code>/Users/betty/Developer/research/angle/dataset/sp-partial-28-09</code>. All runs used USRP X300 RF B (<code>--channel 1 --antenna TX/RX</code>),
+        PRS10C 10 MHz, ZED-F9K (<code>254de24f5d</code>, FW LAP 1.50) PPS, <code>2.5 Msps</code>, <code>0 dB</code> gain, <code>--tx-path-delay-sec 0.00000896</code>, and <code>--prebuffer 50 --stream</code>.
+      </p>
+
+      <div class="table-wrap" style="margin-bottom:16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Dataset Folder / Run</th>
+              <th>Geometry</th>
+              <th>Spoofed Revive PRNs</th>
+              <th>Model Start (GPS / UTC)</th>
+              <th>DUT Capture Files</th>
+              <th>Notes &amp; Transport Outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>sp-partial-28-09/</code> (root)</td>
+              <td>Initial check</td>
+              <td><code>18, 23, 24, 32</code></td>
+              <td><code>2438:122308.000009</code><br/>09:58:28 GPS</td>
+              <td><code>COM3_..._095826.ubx</code><br/><code>COM4_..._095819.ubx</code></td>
+              <td>All 4 spoofed PRNs tracked green (~94 s accepted, ~2 min session); ended on <code>EVENT_CODE_SEQ_ERROR</code>.</td>
+            </tr>
+            <tr>
+              <td><code>60/</code> → <code>60-1</code>, <code>60-2</code></td>
+              <td>60° AoA</td>
+              <td><code>10, 23, 28, 32</code></td>
+              <td><code>2438:122775</code> &amp; <code>122814</code><br/>10:06 GPS</td>
+              <td><code>COM3_..._100356.ubx</code><br/><code>COM4_..._100349.ubx</code></td>
+              <td>Mid-run ZED-F9P cold start; split cleanly into pre-cold-start (<code>60-1</code>) and post-cold-start (<code>60-2</code>).</td>
+            </tr>
+            <tr>
+              <td><code>30/</code> → <code>30-1</code>, <code>30-2</code></td>
+              <td>30° @ 1 m</td>
+              <td><code>10, 23, 28, 32</code></td>
+              <td><code>2438:123684</code> &amp; <code>123871</code><br/>10:21–10:24 GPS</td>
+              <td><code>COM3_..._102132.ubx</code><br/><code>COM4_..._102125.ubx</code></td>
+              <td>Two ~150–164 s streams; mid-run cold start split into <code>30-1</code> and <code>30-2</code>.</td>
+            </tr>
+            <tr>
+              <td><code>90/</code> → <code>90-1</code>, <code>90-2</code></td>
+              <td>90° @ 3 m</td>
+              <td><code>10, 23, 28, 32</code></td>
+              <td>10:33 UTC</td>
+              <td><code>COM3_..._103310.ubx</code><br/><code>COM4_..._103302.ubx</code></td>
+              <td>Same command; mid-run cold start split into <code>90-1</code> and <code>90-2</code> via <code>split_ubx_at_cold_start.py</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>What Healthy Startup Output Looks Like (from <code>note.txt</code>)</h3>
+      <div class="code-wrap">
+        <div class="code-head">
+          <div class="code-head-left">Expected Console Markers</div>
+        </div>
+        <pre>[UBX] Frozen model location 21.004612100,105.846483300,17.000 m; receiver reports 0.030 m/s.
+[UBX] Time reference ready: ... MOD=ZED-F9K; ... target navigation comes from frozen RINEX.
+[SYNC] clock=external time=external; awaiting external PPS
+[UHD] TX channel: 1  |  TX rate: 2500000 Hz (actual 2500000 Hz)  |  TX antenna: TX/RX
+[SYNC] PPS time-zero latch and subsequent second verified. GPS alignment is unverified.
+[TIMING] Generator sample rate uses actual TX rate: 2500000.000000 Hz
+[GPS-PPS] Verified 3 labeled edges: H_ref=2.000000000 -> GPS 2438:123679.000000000;
+          H_start=7.000000000 -> model 2438:123684.000008960. Host UTC bound assumption 0.200 s; RF path uncalibrated.
+[NAV] All selected PRNs use revive; current-set freshness is not required. Historical templates will be validated.
+Revive PRN 10: template from t-15680s (toe=2438:108000), el=49.9 deg at t_past
+Partial constellation mode: rendering only PRNs 10 23 28 32</pre>
+      </div>
+    </section>
+
+    <!-- TIMING MODEL -->
+    <section id="timing-model">
+      <h2>Hardware PPS &amp; Delay Timing Model</h2>
+      <p>
+        When <code>--gps-pps</code> is enabled, <code>x300tx</code> verifies external 10 MHz reference lock, latches local X300 time to <code>0.0 s</code> on the next PPS edge,
+        and pairs <strong>3 consecutive hardware PPS edges</strong> with live <code>TIM-TP</code> labels before rendering begins. Once frozen, the reference never moves during the burst:
+      </p>
+      <div class="formula">
+G_model(n) = G_ref + (H_start - H_ref) + n / Fs_actual + tx_path_delay - sky_path_delay
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3 style="margin-top:0;">Integer vs. Fractional Phase</h3>
+          <p style="margin-bottom:0; font-size:13px;">
+            Host UTC (bounded by <code>--pps-host-utc-bound-sec</code> in <code>(0, 0.25]</code>) and UBX receipt time select only the <strong>integer second</strong>.
+            The physical <code>TIMEPULSE0</code> edge and PRS10C sample clock define the fractional phase.
+          </p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Why <code>0.00000896</code> s?</h3>
+          <p style="margin-bottom:0; font-size:13px;">
+            Positive <code>--tx-path-delay-sec</code> <em>advances</em> modeled GPS time at the same hardware start <code>H_start</code>.
+            <code>8.96 µs</code> is an <strong>empirical trial</strong> fitted to Sept 25 captures (median 8.956 µs lag); it is <em>not</em> an independently calibrated RF chain delay.
+          </p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Forbidden in PPS Mode</h3>
+          <p style="margin-bottom:0; font-size:13px;">
+            PPS mode rejects nonzero <code>--delivery-delay-sec</code> and <code>--model-time-offset-sec</code> (do not reuse the old ~37 ms arrival correction),
+            as well as <code>--dry-run</code>, <code>--ublox-replay</code>, <code>-t</code>, and <code>--gps-week/--gps-tow</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALL CLI OPTIONS REFERENCE -->
+    <section id="options">
+      <h2>Complete <code>x300tx</code> CLI Options Reference</h2>
+      <p>Every flag accepted (and explicitly rejected) by <code>player/x300tx.cpp</code>, searchable and filterable by subsystem.</p>
+
+      <div class="filter-bar">
+        <input type="text" class="search-input" id="optSearch" placeholder="Search flags, e.g. --channel, --gps-pps, revive, delay, -P..." />
+        <div class="chip-group" id="optChips">
+          <button type="button" class="chip active" data-cat="all">All</button>
+          <button type="button" class="chip" data-cat="hw">Hardware &amp; RF</button>
+          <button type="button" class="chip" data-cat="pps">Timing &amp; PPS</button>
+          <button type="button" class="chip" data-cat="ubx">Live UBX</button>
+          <button type="button" class="chip" data-cat="scenario">Scenario &amp; Revive</button>
+          <button type="button" class="chip" data-cat="matched">Matched-Code</button>
+          <button type="button" class="chip" data-cat="checks">Checks &amp; Artifacts</button>
+          <button type="button" class="chip" data-cat="removed">Removed / Legacy</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="optionsTable">
+          <thead>
+            <tr>
+              <th>Flag</th>
+              <th>Category</th>
+              <th>Default / Range</th>
+              <th>Description &amp; Constraints</th>
+            </tr>
+          </thead>
+          <tbody id="optionsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- COMPATIBILITY MATRIX -->
+    <section id="matrix">
+      <h2>Mode Compatibility Matrix</h2>
+      <p>Quick lookup of which options are required, optional, or rejected in each major <code>x300tx</code> mode.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Flag / Option</th>
+              <th>Revive PPS<br/><small>--ublox-time-tcp --gps-pps</small></th>
+              <th>Live Nav TX<br/><small>--ublox-tcp</small></th>
+              <th>Frozen RINEX<br/><small>-e + epoch</small></th>
+              <th>Matched-Code<br/><small>--matched-code-*</small></th>
+              <th>--check-pps</th>
+              <th>--check-time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>-e &lt;rinex&gt;</code></td>
+              <td class="m-yes">Required</td>
+              <td class="m-no">Rejected (uses live SFRBX)</td>
+              <td class="m-yes">Required</td>
+              <td class="m-yes">Required</td>
+              <td class="m-no">Rejected</td>
+              <td class="m-no">Rejected</td>
+            </tr>
+            <tr>
+              <td><code>-l</code> / <code>-c</code> (Location)</td>
+              <td class="m-yes">Required</td>
+              <td class="m-opt">Optional (else frozen PVT)</td>
+              <td class="m-opt">Optional (default Tokyo)</td>
+              <td class="m-opt">Optional</td>
+              <td class="m-no">Rejected</td>
+              <td class="m-no">Rejected</td>
+            </tr>
+            <tr>
+              <td><code>-P &lt;prns&gt;</code></td>
+              <td class="m-yes">Required</td>
+              <td class="m-opt">Optional (fixes PRNs)</td>
+              <td class="m-opt">Optional</td>
+              <td class="m-no">Rejected (use target-prns)</td>
+              <td class="m-no">Rejected</td>
+              <td class="m-no">Rejected</td>
+            </tr>
+            <tr>
+              <td><code>-S &lt;prn:revive&gt;</code></td>
+              <td class="m-yes">Supported (no clone)</td>
+              <td class="m-no">Revive rejected</td>
+              <td class="m-yes">Supported</td>
+              <td class="m-no">Rejected</td>
+              <td class="m-no">Rejected</td>
+              <td class="m-no">Rejected</td>
+            </tr>
+            <tr>
+              <td><code>-t</code> / <code>--gps-week --gps-tow</code></td>
+              <td class="m-no">Rejected (auto future)</td>
+              <td class="m-no">Rejected (auto future)</td>
+              <td class="m-opt">Recommended</td>
+              <td class="m-yes">Required (live)</td>
+              <td class="m-no">Rejected</td>
+              <td class="m-no">Rejected</td>
+            </tr>
+            <tr>
+              <td><code>--gps-pps</code> + <code>--pps-host-utc-bound-sec</code></td>
+              <td class="m-yes">Required (for PPS)</td>
+              <td class="m-opt">Optional</td>
+              <td class="m-no">Rejected</td>
+              <td class="m-no">Rejected</td>
+              <td class="m-yes">Implied + bound req.</td>
+              <td class="m-no">Rejected</td>
+            </tr>
+            <tr>
+              <td><code>--tx-path-delay-sec</code> / <code>--sky-path-delay-sec</code></td>
+              <td class="m-opt">Optional (uncalibrated)</td>
+              <td class="m-opt">Optional</td>
+              <td class="m-no">Unused</td>
+              <td class="m-no">Rejected</td>
+              <td class="m-no">Rejected</td>
+              <td class="m-no">Rejected</td>
+            </tr>
+            <tr>
+              <td><code>--delivery-delay-sec</code> / <code>--model-time-offset-sec</code></td>
+              <td class="m-no">Rejected if nonzero</td>
+              <td class="m-opt">Arrival mode only (no PPS)</td>
+              <td class="m-no">Rejected</td>
+              <td class="m-no">Rejected</td>
+              <td class="m-no">Rejected if nonzero</td>
+              <td class="m-no">Rejected</td>
+            </tr>
+            <tr>
+              <td><code>--dry-run</code></td>
+              <td class="m-no">Rejected with --gps-pps</td>
+              <td class="m-no">Requires --ublox-replay</td>
+              <td class="m-opt">Optional (no UHD)</td>
+              <td class="m-opt">Optional (no UHD)</td>
+              <td class="m-no">Rejected</td>
+              <td class="m-no">Rejected</td>
+            </tr>
+            <tr>
+              <td><code>--check-start</code></td>
+              <td class="m-opt">Recommended preflight</td>
+              <td class="m-opt">Recommended preflight</td>
+              <td class="m-no">Requires live UBX</td>
+              <td class="m-no">Rejected</td>
+              <td class="m-no">Rejected</td>
+              <td class="m-no">Rejected</td>
+            </tr>
+            <tr>
+              <td><code>--confirm-controlled-rf</code> + <code>--calibration-id</code></td>
+              <td class="m-no">Rejected (matched-only)</td>
+              <td class="m-no">Rejected</td>
+              <td class="m-no">Rejected</td>
+              <td class="m-yes">Required (live TX)</td>
+              <td class="m-no">Rejected</td>
+              <td class="m-no">Rejected</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MANIFEST VERIFICATION -->
+    <section id="manifest">
+      <h2>Manifest Inspection Checklist</h2>
+      <p>
+        Every live run automatically saves a JSON manifest (default <code>x300tx-ublox-&lt;ts&gt;-&lt;pid&gt;.json</code>) plus raw UBX recording (<code>.ubx</code>) and arrival log (<code>.ubx.rx.csv</code>).
+        Keep the exact command, console log, manifest, frozen RINEX, and both DUT <code>.ubx</code> captures together.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>JSON Field</th>
+              <th>Expected Value (Healthy PPS Run)</th>
+              <th>What It Proves (and Doesn't Prove)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>status</code></td>
+              <td><code>"pps_checked"</code> / <code>"start_checked"</code> / <code>"completed"</code> / <code>"interrupted"</code></td>
+              <td><code>"failed"</code> means a fatal error (e.g. sequence error, PPS drift, lock loss) aborted the run.</td>
+            </tr>
+            <tr>
+              <td><code>epoch_association</code></td>
+              <td><code>"ublox_tim_tp_hardware_pps"</code></td>
+              <td>Hardware PPS edges were paired with live <code>TIM-TP</code> GPS labels (not arrival estimate).</td>
+            </tr>
+            <tr>
+              <td><code>pps_latch_verified</code></td>
+              <td><code>true</code></td>
+              <td>X300 latched local hardware counter to 0 on an external PPS edge and observed the next second.</td>
+            </tr>
+            <tr>
+              <td><code>pps_epoch_association_verified</code></td>
+              <td><code>true</code></td>
+              <td>Three consecutive edges agreed with labeled GPS seconds within the declared host UTC bound.</td>
+            </tr>
+            <tr>
+              <td><code>live_start_plan.pps_epoch_association</code></td>
+              <td>Frozen <code>(H_ref, GPS week/TOW)</code> + <code>pulse_config_source</code></td>
+              <td>On ZED-F9K, expect <code>pulse_config_source: "CFG-VALGET"</code> (fallback after <code>CFG-TP5</code> NAK).</td>
+            </tr>
+            <tr>
+              <td><code>pps_monitor</code></td>
+              <td>Growing confirmed edge count, drift &lt; 1 µs</td>
+              <td>Monitors ongoing PPS/label health and PRS10C vs. F9K PPS drift during the burst.</td>
+            </tr>
+            <tr>
+              <td><code>transport</code></td>
+              <td><code>failure_reason: ""</code>, <code>underflows: 0</code>, <code>sequence_errors: 0</code>, <code>time_errors: 0</code></td>
+              <td>Any nonzero error is fatal and invalidates continuous carrier-phase history.</td>
+            </tr>
+            <tr>
+              <td><code>gps_alignment_verified</code> &amp; <code>rf_alignment_verified</code></td>
+              <td><code>false</code> (by design)</td>
+              <td>Always <code>false</code> until end-to-end physical RF arrival timing at the DUT plane is calibrated.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TROUBLESHOOTING -->
+    <section id="troubleshooting">
+      <h2>Bench Troubleshooting &amp; Known Failure Modes</h2>
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h3 style="margin:0;"><code>EVENT_CODE_SEQ_ERROR</code> mid-stream</h3>
+            <span class="badge badge-danger">Fatal by Design</span>
+          </div>
+          <p style="margin-top:8px; font-size:13.5px;">
+            Seen in <code>note.txt</code> after ~20–164 s (0 underflows, 1 sequence error). UHD reports host-to-X300 CHDR packet loss/reordering (<code>STRS_SEQERR</code>).
+          </p>
+          <ul style="margin:6px 0 0 18px; padding:0; font-size:13px; color:var(--text-muted);">
+            <li>Neither <code>--prebuffer 50</code> nor <code>--tx-path-delay-sec</code> fixes network packet loss.</li>
+            <li>Keep it fatal — silently continuing breaks carrier-phase continuity.</li>
+            <li>Check Ethernet adapter/cable, macOS socket buffers, background CPU/network bursts, and test finite <code>-d 180</code> runs first.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h3 style="margin:0;">No PPS / <code>TIM-TP</code> after F9K Power-Up</h3>
+            <span class="badge badge-warn">Warmup</span>
+          </div>
+          <p style="margin-top:8px; font-size:13.5px;">
+            On ZED-F9K, unlocked pulse length is <code>0</code>, so <strong>no PPS edges fire</strong> until its time pulse &amp; leap seconds lock (took ~7 min on 28 Sep even after 3D fix).
+          </p>
+          <ul style="margin:6px 0 0 18px; padding:0; font-size:13px; color:var(--text-muted);">
+            <li>Verify <code>tools/ubx_tcp_bridge.py</code> was started with <code>--pps</code>.</li>
+            <li>Wait until <code>--check-time</code> reports valid GPS time and leap seconds, then run <code>--check-pps</code>.</li>
+            <li>If <code>NAV-TIMEGPS</code> is off, stop the bridge and enable msgClass <code>0x01</code> msgID <code>0x20</code> at rate 1.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h3 style="margin:0;"><code>revive_candidates</code>: UBX connect / no NAV-SIG</h3>
+            <span class="badge badge-warn">Candidates</span>
+          </div>
+          <p style="margin-top:8px; font-size:13.5px;">
+            <code>cannot connect to UBX TCP endpoint</code> means the bridge (step 2) is not running on that port. <code>no UBX NAV-SIG or NAV-SAT received</code> means the receiver's USB output lacks both messages.
+          </p>
+          <ul style="margin:6px 0 0 18px; padding:0; font-size:13px; color:var(--text-muted);">
+            <li>The bridge serves several clients at once; keep it running while <code>x300tx</code> uses it.</li>
+            <li>Empty <code>Eph</code> column with a short warmup is expected; it does not change the <code>OK</code> list.</li>
+            <li>A <code>WARNING</code> about no MON-VER identity means the bridge's 5 s identity poll had not answered yet; use a longer warmup.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h3 style="margin:0;"><code>external frequency reference is not locked</code></h3>
+            <span class="badge badge-warn">PRS10C / PLL</span>
+          </div>
+          <p style="margin-top:8px; font-size:13.5px;">
+            X300 <code>ref_locked</code> sensor returned false at startup or mid-run.
+          </p>
+          <ul style="margin:6px 0 0 18px; padding:0; font-size:13px; color:var(--text-muted);">
+            <li>Confirm PRS10C 10 MHz warm-up lock indicator and coax connection to X300 <code>REF IN</code>.</li>
+            <li>Run <code>./x300tx --check-sync --addr 192.168.10.2</code> to verify lock and PPS latch before starting a session.</li>
+            <li>Remember: PRS10C is free-running relative to F9K PPS; PPS drift &gt; 1 µs will trip the watchdog.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h3 style="margin:0;">Missing <code>RXM-RAWX</code> or Mid-Run DUT Cold Start</h3>
+            <span class="badge badge-info">Dataset QA</span>
+          </div>
+          <p style="margin-top:8px; font-size:13.5px;">
+            The timing-reference F9K does <em>not</em> need <code>RXM-RAWX</code> for <code>--ublox-time-tcp</code>, but <strong>both AoA DUT receivers</strong> (<code>COM3</code> &amp; <code>COM4</code>) require <code>RXM-RAWX</code> for carrier-phase double-difference analysis.
+          </p>
+          <ul style="margin:6px 0 0 18px; padding:0; font-size:13px; color:var(--text-muted);">
+            <li>Avoid receiver cold starts mid-segment; if one occurs (as in <code>sp-partial-28-09</code>), split at <code>INF-NOTICE 'Stopping GNSS'</code> with <code>split_ubx_at_cold_start.py</code>.</li>
+            <li>Keep revived PRNs absent from authentic sky and isolated from the reference F9K antenna.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  // ===== Theme toggle =====
+  const root = document.documentElement;
+  const themeBtn = document.getElementById("themeToggle");
+  const savedTheme = localStorage.getItem("x300tx-docs-theme");
+  if (savedTheme === "dark") {
+    root.setAttribute("data-theme", "dark");
+    themeBtn.textContent = "Light";
+  }
+  themeBtn.addEventListener("click", () => {
+    const isDark = root.getAttribute("data-theme") === "dark";
+    if (isDark) {
+      root.removeAttribute("data-theme");
+      themeBtn.textContent = "Dark";
+      localStorage.setItem("x300tx-docs-theme", "light");
+    } else {
+      root.setAttribute("data-theme", "dark");
+      themeBtn.textContent = "Light";
+      localStorage.setItem("x300tx-docs-theme", "dark");
+    }
+  });
+
+  // ===== Active sidebar highlight =====
+  const navLinks = Array.from(document.querySelectorAll(".nav-list a"));
+  const sections = navLinks.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
+      }
+    }
+  }, { rootMargin: "-15% 0px -70% 0px" });
+  sections.forEach(s => observer.observe(s));
+
+  // ===== Copy buttons =====
+  function copyText(text, btn) {
+    const done = () => {
+      const orig = btn.textContent;
+      btn.textContent = "Copied!";
+      btn.classList.add("copied");
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove("copied");
+      }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".copy-btn");
+    if (!btn) return;
+    const id = btn.getAttribute("data-copy-target");
+    const target = document.getElementById(id);
+    if (target) copyText(target.textContent, btn);
+  });
+
+  // ===== Complete CLI Options Data (verified against player/x300tx.cpp) =====
+  const OPTIONS = [
+    // Hardware & RF
+    { flag: "--addr <ip>", cat: "hw", def: "192.168.10.2", desc: "USRP X300 IPv4 address. Required explicitly in live matched-code mode." },
+    { flag: "--channel <N>", cat: "hw", def: "0 (Bench uses 1)", desc: "USRP TX channel index (non-negative integer). Use <code>1</code> for X300 RF B." },
+    { flag: "--antenna <name>", cat: "hw", def: "TX/RX", desc: "USRP TX antenna port name (e.g. <code>TX/RX</code>)." },
+    { flag: "--rate <Hz>", cat: "hw", def: "2500000 (1e6..2e8)", desc: "Requested complex sample rate in Hz. 2.5 Msps divides X300's 200 MHz master clock exactly." },
+    { flag: "--gain <dB>", cat: "hw", def: "0 (finite dB)", desc: "USRP TX gain in dB. Does not establish DUT input power or RF containment by itself." },
+    { flag: "--clock-source <src>", cat: "hw", def: "external (external|gpsdo)", desc: "10 MHz frequency reference source. Must be <code>external</code> when using PRS10C and <code>--gps-pps</code>." },
+    { flag: "--time-source <src>", cat: "hw", def: "external (external|gpsdo)", desc: "1 PPS time reference source. Must be <code>external</code> when using F9K/F9P <code>--gps-pps</code>." },
+    { flag: "--prebuffer <N>", cat: "hw", def: "5 (1..50 epochs)", desc: "Bounded render queue depth in 0.1 s epochs (<code>50</code> = 5.0 s host render buffer)." },
+    { flag: "--txvga1 / --txvga2", cat: "hw", def: "-35..-4 / 0..25 dB", desc: "Legacy bladeRF compatibility gain flags accepted by parser; prefer <code>--gain</code> on X300." },
+
+    // Timing & PPS
+    { flag: "--gps-pps", cat: "pps", def: "off", desc: "Associate physical F9P/F9K 1 PPS edges with live UBX <code>TIM-TP</code> labels. Requires live UBX, <code>external</code> clock/time, and <code>--pps-host-utc-bound-sec</code>. Rejects nonzero delivery/model offsets, replay, and <code>--dry-run</code>." },
+    { flag: "--pps-host-utc-bound-sec <s>", cat: "pps", def: "Required w/ --gps-pps, (0..0.25]", desc: "Operator-declared independent, unsmeared host UTC error bound (e.g. <code>0.2</code> after checking <code>sntp</code>). Identifies integer second only; not an RF calibration." },
+    { flag: "--pps-max-delivery-sec <s>", cat: "pps", def: "0.8 (0.02..0.9]", desc: "Max allowed UBX label arrival delay after the preceding PPS edge (requires <code>--gps-pps</code>)." },
+    { flag: "--start-lead-sec <s> / -r <s>", cat: "pps", def: "0.25 (live: 2.0), 0.02..60", desc: "Minimum future margin between planning and scheduled hardware start <code>H_start</code>. Increase if startup deadline is missed." },
+    { flag: "--tx-advance-ns <ns>", cat: "pps", def: "250000000 (0..60s)", desc: "Same startup lead margin specified in nanoseconds." },
+    { flag: "--tx-path-delay-sec <s>", cat: "pps", def: "0 (0..1 s)", desc: "Positive delay term added to <code>G_model(n)</code> at fixed <code>H_start</code> (advances modeled epoch). Trial value: <code>0.00000896</code> s. Recorded as uncalibrated." },
+    { flag: "--sky-path-delay-sec <s>", cat: "pps", def: "0 (0..1 s)", desc: "Extra authentic RF-branch delay subtracted from <code>G_model(n)</code>. Recorded as uncalibrated." },
+    { flag: "--delivery-delay-sec <s>", cat: "pps", def: "0 (0..10 s)", desc: "Arrival-mode only: remaining delay of fastest UBX time arrival. <strong>Rejected if nonzero in <code>--gps-pps</code> mode.</strong>" },
+    { flag: "--model-time-offset-sec <s>", cat: "pps", def: "0 (-1..1 s)", desc: "Arrival-mode only: signed empirical epoch offset (+ advances). <strong>Rejected if nonzero in <code>--gps-pps</code> mode.</strong>" },
+
+    // Live UBX
+    { flag: "--ublox-time-tcp <host:port>", cat: "ubx", def: "none", desc: "Live F9P/F9K time/PPS metadata over TCP bridge combined with frozen RINEX (<code>-e</code>). Required for live-time <strong>revive</strong>. Requires <code>-e</code>, <code>-l/-c</code>, and <code>-P</code>. Mutually exclusive with <code>--ublox-tcp</code>." },
+    { flag: "--ublox-tcp <host:port>", cat: "ubx", def: "none", desc: "Live F9P UBX time + live GPS L1 SFRBX navigation over TCP bridge. Rejects <code>revive</code> and <code>-e</code>; requires RAWX/SFRBX from receiver." },
+    { flag: "--ublox-warmup-sec <s>", cat: "ubx", def: "60 (1..300 s)", desc: "Timeout waiting for valid UBX time/readiness (use <code>15</code> for quick checks once receiver is locked)." },
+    { flag: "--ublox-record <file.ubx>", cat: "ubx", def: "<manifest>.ubx", desc: "Path for newly recorded raw UBX stream + <code>.rx.csv</code> arrival timestamps." },
+    { flag: "--ublox-replay <file.ubx>", cat: "ubx", def: "none", desc: "Replay recorded UBX arrivals offline. Only valid with <code>--check-ublox</code> or <code>--dry-run</code> + explicit <code>--gps-week/--gps-tow</code>." },
+
+    // Scenario & Revive
+    { flag: "-e <rinex_nav>", cat: "scenario", def: "none", desc: "Frozen broadcast RINEX navigation file (e.g. <code>hour2710.26n</code>). For all-revive <code>-P</code>, historical lookback templates up to 8 h are validated without requiring current ephemeris freshness." },
+    { flag: "-l <lat,lon,alt>", cat: "scenario", def: "static Tokyo (if omitted)", desc: "Static receiver geodetic position in degrees, degrees, ellipsoidal metres (e.g. <code>21.0046121,105.8464833,17.0</code>). Required in <code>--ublox-time-tcp</code>." },
+    { flag: "-c <x,y,z>", cat: "scenario", def: "none", desc: "Static receiver ECEF position in metres (alternative to <code>-l</code>)." },
+    { flag: "-P <prn,prn,...>", cat: "scenario", def: "all visible", desc: "Partial constellation PRN selector (e.g. <code>10,23,28,32</code>). Required in <code>--ublox-time-tcp</code>; incompatible with matched-code." },
+    { flag: "-S <spec>", cat: "scenario", def: "none", desc: "Synthetic satellite modes: <code>PRN:revive</code>, <code>PRN:clone=SRC</code>, <code>PRN:force</code>, <code>PRN:overhead</code>, <code>PRN:az-el</code>. Families cannot be mixed; time-only mode rejects <code>clone</code>." },
+    { flag: "-t <YYYY/MM/DD,hh:mm:ss>", cat: "scenario", def: "from RINEX", desc: "Explicit GPS calendar epoch at sample zero (frozen RINEX / matched-code only; rejected in live UBX modes)." },
+    { flag: "--gps-week <N> --gps-tow <s>", cat: "scenario", def: "0..65535 / [0,604800)", desc: "Explicit GPS week and TOW at sample zero (must specify both; overrides <code>-t</code>; rejected in live UBX)." },
+    { flag: "-d <seconds>", cat: "scenario", def: "300 (dry-run: 0.1)", desc: "Finite transmit/render duration in seconds (e.g. <code>-d 180</code>)." },
+    { flag: "--stream", cat: "scenario", def: "off", desc: "Stream continuously until <code>SIGINT</code>/<code>SIGTERM</code> (Ctrl-C)." },
+    { flag: "-p [gain] / -i / -v", cat: "scenario", def: "path-loss on, iono on", desc: "<code>-p [1..128]</code> fixed channel gain (disables path loss), <code>-i</code> disable ionosphere model, <code>-v</code> accepted for CLI compatibility." },
+    { flag: "-A <spec> / -J <dB> / -G <dB>", cat: "scenario", def: "off", desc: "Legacy per-PRN attack spec (<code>normal,jam_drop,jam_noise,spoof_delay,spoof_nav</code>), J/S dB, and partial-mode gain boost dB." },
+
+    // Matched-Code
+    { flag: "--matched-code-target-prns <list>", cat: "matched", def: "off", desc: "Enables fail-closed PRN-targeted matched-code interference (independent phase, no navigation data). Sole transmitted PRN selector." },
+    { flag: "--matched-code-amplitude <val>", cat: "matched", def: "required, (0, 1]", desc: "Normalized digital amplitude for matched-code source." },
+    { flag: "--matched-code-phase-seed <N>", cat: "matched", def: "required, uint64", desc: "Deterministic PRNG seed for independent matched-code carrier phases." },
+    { flag: "--trajectory <file>", cat: "matched", def: "optional CSV", desc: "Writes per-PRN state artifact for matched-code runs." },
+    { flag: "--calibration-id <text>", cat: "matched", def: "required (live)", desc: "Mandatory RF calibration record identifier for live matched-code TX." },
+    { flag: "--confirm-controlled-rf", cat: "matched", def: "required (live)", desc: "Explicit operator acknowledgement of conducted/shielded RF path for live matched-code TX. Rejected by normal/revive mode." },
+
+    // Checks & Artifacts
+    { flag: "--check-time", cat: "checks", def: "off", desc: "Receiver-only probe: prints estimated live GPS time &amp; receiver identity, never opens UHD or IQ renderer. Uses <code>--ublox-tcp</code>." },
+    { flag: "--check-pps", cat: "checks", def: "off", desc: "Timing-only hardware check: verifies external lock, latches local PPS zero, pairs 3 edges with <code>TIM-TP</code>, sends 0 samples. Incompatible with waveform flags." },
+    { flag: "--check-sync", cat: "checks", def: "off", desc: "X300-only check: verifies external 10 MHz ref lock and PPS latch without UBX or TX streamer." },
+    { flag: "--check-ublox", cat: "checks", def: "off (-d default 10s)", desc: "Receiver-only UBX probe (live or <code>--ublox-replay</code>); outputs readiness JSON without opening UHD." },
+    { flag: "--check-start", cat: "checks", def: "off", desc: "Full preflight: runs PPS/live planning, renders waveform, fills prebuffer, verifies deadline — creates no UHD TX streamer and transmits no RF." },
+    { flag: "--dry-run", cat: "checks", def: "off", desc: "Renders offline without ever opening UHD. Incompatible with <code>--gps-pps</code>, <code>--stream</code>, and RF path delays in time-only mode." },
+    { flag: "--manifest <file>", cat: "checks", def: "auto unique JSON", desc: "Path to run manifest JSON. Required explicitly in matched-code mode; auto-named with timestamp+PID otherwise." },
+
+    // Removed / Legacy
+    { flag: "-n (host clock)", cat: "removed", def: "REMOVED", desc: "Rejected by X300. Use <code>--ublox-time-tcp --gps-pps</code> for live time or explicit <code>-t</code> / <code>--gps-week --gps-tow</code> + <code>--stream</code>." },
+    { flag: "--trimble-*", cat: "removed", def: "REMOVED", desc: "All <code>--trimble-rtcm-*</code> and <code>--trimble-time-tag-*</code> flags were removed from X300; use raw UBX via <code>--ublox-tcp</code> / <code>--ublox-time-tcp</code>." },
+    { flag: "--gps-time-ppm / --tx-time-scale-ppm", cat: "removed", def: "REMOVED", desc: "Rejected. X300 advances model time strictly by <code>N / actual_UHD_rate</code> locked to external 10 MHz." }
+  ];
+
+  const catLabels = {
+    hw: ["Hardware & RF", "badge-info"],
+    pps: ["Timing & PPS", "badge-purple"],
+    ubx: ["Live UBX", "badge-ok"],
+    scenario: ["Scenario & Revive", "badge-warn"],
+    matched: ["Matched-Code", "badge-danger"],
+    checks: ["Checks & Artifacts", "badge-neutral"],
+    removed: ["Removed", "badge-danger"]
+  };
+
+  let activeCat = "all";
+  const optBody = document.getElementById("optionsBody");
+  const optSearch = document.getElementById("optSearch");
+
+  function renderOptions() {
+    const q = optSearch.value.trim().toLowerCase();
+    const filtered = OPTIONS.filter(o => {
+      if (activeCat !== "all" && o.cat !== activeCat) return false;
+      if (!q) return true;
+      return (o.flag + " " + o.def + " " + o.desc + " " + o.cat).toLowerCase().includes(q);
+    });
+    optBody.innerHTML = filtered.map(o => {
+      const [label, cls] = catLabels[o.cat];
+      return `<tr>
+        <td><code>${escapeHtml(o.flag)}</code></td>
+        <td><span class="badge ${cls}">${label}</span></td>
+        <td><code>${escapeHtml(o.def)}</code></td>
+        <td>${o.desc}</td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="4" style="text-align:center; color:var(--text-soft); padding:20px;">No matching options found.</td></tr>`;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  optSearch.addEventListener("input", renderOptions);
+  document.getElementById("optChips").addEventListener("click", (e) => {
+    const btn = e.target.closest(".chip");
+    if (!btn) return;
+    activeCat = btn.getAttribute("data-cat");
+    document.querySelectorAll("#optChips .chip").forEach(c => c.classList.toggle("active", c === btn));
+    renderOptions();
+  });
+  renderOptions();
+
+  // ===== Interactive Command Builder =====
+  const els = {
+    mode: document.getElementById("b-mode"),
+    ubloxEp: document.getElementById("b-ublox-ep"),
+    runType: document.getElementById("b-run-type"),
+    duration: document.getElementById("b-duration"),
+    gpsPps: document.getElementById("b-gps-pps"),
+    dryRun: document.getElementById("b-dry-run"),
+    addr: document.getElementById("b-addr"),
+    channel: document.getElementById("b-channel"),
+    antenna: document.getElementById("b-antenna"),
+    gain: document.getElementById("b-gain"),
+    rate: document.getElementById("b-rate"),
+    clk: document.getElementById("b-clk"),
+    utcBound: document.getElementById("b-utc-bound"),
+    warmup: document.getElementById("b-warmup"),
+    txDelay: document.getElementById("b-tx-delay"),
+    skyDelay: document.getElementById("b-sky-delay"),
+    lead: document.getElementById("b-lead"),
+    prebuffer: document.getElementById("b-prebuffer"),
+    nav: document.getElementById("b-nav"),
+    loc: document.getElementById("b-loc"),
+    prns: document.getElementById("b-prns"),
+    synth: document.getElementById("b-synth"),
+    autoRevive: document.getElementById("b-auto-revive"),
+    manifest: document.getElementById("b-manifest"),
+    epoch: document.getElementById("b-epoch"),
+    mcAmp: document.getElementById("b-mc-amp"),
+    mcSeed: document.getElementById("b-mc-seed"),
+    mcTraj: document.getElementById("b-mc-traj"),
+    mcCal: document.getElementById("b-mc-cal"),
+    mcConfirm: document.getElementById("b-mc-confirm"),
+    matchedBox: document.getElementById("matchedFields"),
+    valBox: document.getElementById("validationBox"),
+    out: document.getElementById("generatedCmd"),
+    statusBadge: document.getElementById("cmdStatusBadge")
+  };
+
+  let multiLine = true;
+
+  const PRESETS = {
+    "revive-stream": {
+      mode: "revive-tx", ubloxEp: "127.0.0.1:5019", runType: "stream", duration: "180",
+      gpsPps: true, dryRun: false, addr: "192.168.10.2", channel: "1", antenna: "TX/RX",
+      gain: "0", rate: "2500000", clk: "external", utcBound: "0.2", warmup: "",
+      txDelay: "0.00000896", skyDelay: "0", lead: "2", prebuffer: "50",
+      nav: "hour2710.26n", loc: "21.0046121,105.8464833,17.0",
+      prns: "10,23,28,32", autoRevive: true, manifest: "", epoch: ""
+    },
+    "revive-check-start": {
+      mode: "revive-check-start", ubloxEp: "127.0.0.1:5019", runType: "finite", duration: "180",
+      gpsPps: true, dryRun: false, addr: "192.168.10.2", channel: "1", antenna: "TX/RX",
+      gain: "0", rate: "2500000", clk: "external", utcBound: "0.2", warmup: "",
+      txDelay: "0.00000896", skyDelay: "0", lead: "2", prebuffer: "50",
+      nav: "hour2710.26n", loc: "21.0046121,105.8464833,17.0",
+      prns: "10,23,28,32", autoRevive: true, manifest: "analysis-output/runs/check-start.json", epoch: ""
+    },
+    "revive-baseline-180": {
+      mode: "revive-tx", ubloxEp: "127.0.0.1:5019", runType: "finite", duration: "180",
+      gpsPps: true, dryRun: false, addr: "192.168.10.2", channel: "1", antenna: "TX/RX",
+      gain: "0", rate: "2500000", clk: "external", utcBound: "0.2", warmup: "",
+      txDelay: "0", skyDelay: "0", lead: "2", prebuffer: "50",
+      nav: "hour2710.26n", loc: "21.0046121,105.8464833,17.0",
+      prns: "10,23,28,32", autoRevive: true, manifest: "analysis-output/runs/location-only-tx.json", epoch: ""
+    },
+    "check-pps": {
+      mode: "check-pps", ubloxEp: "127.0.0.1:5019", runType: "finite", duration: "10",
+      gpsPps: true, dryRun: false, addr: "192.168.10.2", channel: "1", antenna: "TX/RX",
+      gain: "0", rate: "2500000", clk: "external", utcBound: "0.2", warmup: "15",
+      txDelay: "0", skyDelay: "0", lead: "2", prebuffer: "50",
+      nav: "hour2710.26n", loc: "21.0046121,105.8464833,17.0",
+      prns: "10,23,28,32", autoRevive: true, manifest: "", epoch: ""
+    },
+    "check-time": {
+      mode: "check-time", ubloxEp: "127.0.0.1:5019", runType: "finite", duration: "10",
+      gpsPps: false, dryRun: false, addr: "192.168.10.2", channel: "1", antenna: "TX/RX",
+      gain: "0", rate: "2500000", clk: "external", utcBound: "0.2", warmup: "15",
+      txDelay: "0", skyDelay: "0", lead: "2", prebuffer: "50",
+      nav: "hour2710.26n", loc: "21.0046121,105.8464833,17.0",
+      prns: "10,23,28,32", autoRevive: true, manifest: "", epoch: ""
+    },
+    "check-sync": {
+      mode: "check-sync", ubloxEp: "127.0.0.1:5019", runType: "finite", duration: "10",
+      gpsPps: false, dryRun: false, addr: "192.168.10.2", channel: "1", antenna: "TX/RX",
+      gain: "0", rate: "2500000", clk: "external", utcBound: "0.2", warmup: "",
+      txDelay: "0", skyDelay: "0", lead: "2", prebuffer: "50",
+      nav: "hour2710.26n", loc: "21.0046121,105.8464833,17.0",
+      prns: "10,23,28,32", autoRevive: true, manifest: "", epoch: ""
+    },
+    "revive-dry-run": {
+      mode: "revive-dry-run", ubloxEp: "127.0.0.1:5019", runType: "finite", duration: "1",
+      gpsPps: false, dryRun: true, addr: "192.168.10.2", channel: "1", antenna: "TX/RX",
+      gain: "0", rate: "2500000", clk: "external", utcBound: "0.2", warmup: "",
+      txDelay: "0", skyDelay: "0", lead: "2", prebuffer: "50",
+      nav: "hour2710.26n", loc: "21.0046121,105.8464833,17.0",
+      prns: "10,23,28,32", autoRevive: true, manifest: "", epoch: ""
+    },
+    "frozen-rinex": {
+      mode: "frozen-tx", ubloxEp: "127.0.0.1:5019", runType: "finite", duration: "180",
+      gpsPps: false, dryRun: false, addr: "192.168.10.2", channel: "1", antenna: "TX/RX",
+      gain: "0", rate: "2500000", clk: "external", utcBound: "0.2", warmup: "",
+      txDelay: "0", skyDelay: "0", lead: "1", prebuffer: "20",
+      nav: "hour2710.26n", loc: "21.0046121,105.8464833,17.0",
+      prns: "", autoRevive: false, synth: "", manifest: "analysis-output/runs/frozen-tx.json", epoch: "2026/09/28,10:00:00"
+    },
+    "live-ubx-nav": {
+      mode: "live-nav-tx", ubloxEp: "127.0.0.1:5019", runType: "finite", duration: "180",
+      gpsPps: true, dryRun: false, addr: "192.168.10.2", channel: "1", antenna: "TX/RX",
+      gain: "0", rate: "2500000", clk: "external", utcBound: "0.2", warmup: "60",
+      txDelay: "0", skyDelay: "0", lead: "2", prebuffer: "50",
+      nav: "", loc: "21.0046121,105.8464833,17.0",
+      prns: "2,5,7,9", autoRevive: false, synth: "", manifest: "", epoch: ""
+    },
+    "matched-code": {
+      mode: "matched-code", ubloxEp: "127.0.0.1:5019", runType: "stream", duration: "180",
+      gpsPps: false, dryRun: false, addr: "192.168.10.2", channel: "1", antenna: "TX/RX",
+      gain: "0", rate: "2500000", clk: "external", utcBound: "0.2", warmup: "",
+      txDelay: "0", skyDelay: "0", lead: "1", prebuffer: "10",
+      nav: "hour2710.26n", loc: "21.0046121,105.8464833,17.0",
+      prns: "10,23", autoRevive: false, synth: "", manifest: "analysis-output/runs/matched-code.json", epoch: "2026/09/28,10:00:00"
+    }
+  };
+
+  function syncReviveSpec() {
+    if (!els.autoRevive.checked) return;
+    const list = els.prns.value.split(",").map(s => s.trim()).filter(Boolean);
+    els.synth.value = list.map(p => `${p}:revive`).join(",");
+  }
+
+  function applyPreset(name) {
+    const p = PRESETS[name];
+    if (!p) return;
+    els.mode.value = p.mode;
+    els.ubloxEp.value = p.ubloxEp;
+    els.runType.value = p.runType;
+    els.duration.value = p.duration;
+    els.gpsPps.checked = p.gpsPps;
+    els.dryRun.checked = p.dryRun;
+    els.addr.value = p.addr;
+    els.channel.value = p.channel;
+    els.antenna.value = p.antenna;
+    els.gain.value = p.gain;
+    els.rate.value = p.rate;
+    els.clk.value = p.clk;
+    els.utcBound.value = p.utcBound;
+    els.warmup.value = p.warmup;
+    els.txDelay.value = p.txDelay;
+    els.skyDelay.value = p.skyDelay;
+    els.lead.value = p.lead;
+    els.prebuffer.value = p.prebuffer;
+    els.nav.value = p.nav;
+    els.loc.value = p.loc;
+    els.prns.value = p.prns;
+    els.autoRevive.checked = p.autoRevive;
+    if (p.autoRevive) syncReviveSpec();
+    else els.synth.value = p.synth || "";
+    els.manifest.value = p.manifest;
+    els.epoch.value = p.epoch;
+
+    document.querySelectorAll("#presetBar .preset-btn").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-preset") === name);
+    });
+    buildCommand();
+  }
+
+  document.getElementById("presetBar").addEventListener("click", (e) => {
+    const btn = e.target.closest(".preset-btn");
+    if (!btn) return;
+    applyPreset(btn.getAttribute("data-preset"));
+  });
+
+  function buildCommand() {
+    if (els.autoRevive.checked) syncReviveSpec();
+    const mode = els.mode.value;
+    const isMatched = mode === "matched-code";
+    els.matchedBox.style.display = isMatched ? "block" : "none";
+
+    // Enable/disable relevant controls cleanly
+    const isCheckOnly = ["check-pps", "check-time", "check-ublox", "check-sync"].includes(mode);
+    const usesUbx = ["revive-tx", "revive-check-start", "revive-dry-run", "check-pps", "check-time", "check-ublox", "live-nav-tx"].includes(mode);
+    const usesUhd = !["check-time", "check-ublox", "revive-dry-run"].includes(mode) && !(els.dryRun.checked && (mode === "frozen-tx" || mode === "matched-code"));
+    const allowsPps = ["revive-tx", "revive-check-start", "live-nav-tx", "check-pps"].includes(mode);
+
+    els.ubloxEp.disabled = !usesUbx;
+    els.gpsPps.disabled = !allowsPps || mode === "check-pps";
+    if (mode === "check-pps") els.gpsPps.checked = true;
+    if (!allowsPps) els.gpsPps.checked = false;
+    els.dryRun.disabled = !["frozen-tx", "matched-code", "revive-dry-run"].includes(mode);
+    if (mode === "revive-dry-run") els.dryRun.checked = true;
+    if (!["frozen-tx", "matched-code", "revive-dry-run"].includes(mode)) els.dryRun.checked = false;
+
+    els.utcBound.disabled = !els.gpsPps.checked;
+    els.runType.disabled = isCheckOnly || mode === "revive-dry-run" || isMatched;
+    els.duration.disabled = (els.runType.value === "stream" && !isCheckOnly) || ["check-pps", "check-time", "check-sync"].includes(mode) || isMatched;
+    els.epoch.disabled = usesUbx || isCheckOnly;
+
+    const groups = [];
+    const errors = [];
+    const warns = [];
+
+    const ep = els.ubloxEp.value.trim() || "127.0.0.1:5019";
+    const addr = els.addr.value.trim() || "192.168.10.2";
+    const clk = els.clk.value;
+    const utcVal = parseFloat(els.utcBound.value);
+    const leadVal = parseFloat(els.lead.value);
+    const prebufVal = parseInt(els.prebuffer.value, 10);
+    const txDelayVal = parseFloat(els.txDelay.value || "0");
+    const skyDelayVal = parseFloat(els.skyDelay.value || "0");
+
+    // Helper
+    const pushGroup = (...parts) => {
+      const cleaned = parts.filter(Boolean);
+      if (cleaned.length) groups.push(cleaned.join(" "));
+    };
+
+    if (mode === "check-sync") {
+      pushGroup("./x300tx --check-sync", `--addr ${addr}`, `--clock-source ${clk}`, `--time-source ${clk}`);
+    } else if (mode === "check-time") {
+      pushGroup("./x300tx --check-time", `--ublox-tcp ${ep}`, els.warmup.value ? `--ublox-warmup-sec ${els.warmup.value}` : "");
+      if (els.manifest.value.trim()) pushGroup(`--manifest ${els.manifest.value.trim()}`);
+    } else if (mode === "check-ublox") {
+      pushGroup("./x300tx --check-ublox", `--ublox-tcp ${ep}`, els.duration.value ? `-d ${els.duration.value}` : "");
+      if (els.manifest.value.trim()) pushGroup(`--manifest ${els.manifest.value.trim()}`);
+    } else if (mode === "check-pps") {
+      pushGroup("./x300tx --check-pps", `--ublox-tcp ${ep}`);
+      pushGroup(`--addr ${addr}`, `--clock-source ${clk}`, `--time-source ${clk}`);
+      pushGroup(`--pps-host-utc-bound-sec ${els.utcBound.value || "0.2"}`, els.warmup.value ? `--ublox-warmup-sec ${els.warmup.value}` : "");
+      if (els.manifest.value.trim()) pushGroup(`--manifest ${els.manifest.value.trim()}`);
+      if (clk !== "external") errors.push("--check-pps requires --clock-source external and --time-source external.");
+      if (!(utcVal > 0 && utcVal <= 0.25)) errors.push("--pps-host-utc-bound-sec must be in (0, 0.25].");
+    } else if (mode === "revive-tx" || mode === "revive-check-start" || mode === "revive-dry-run") {
+      const line1 = ["./x300tx", `--ublox-time-tcp ${ep}`];
+      if (els.gpsPps.checked) {
+        line1.push("--gps-pps", `--pps-host-utc-bound-sec ${els.utcBound.value || "0.2"}`);
+      }
+      pushGroup(...line1);
+
+      if (mode !== "revive-dry-run") {
+        pushGroup(`--tx-path-delay-sec ${els.txDelay.value.trim() || "0"}`, `--sky-path-delay-sec ${els.skyDelay.value.trim() || "0"}`);
+      }
+
+      const nav = els.nav.value.trim();
+      const loc = els.loc.value.trim();
+      const prns = els.prns.value.trim();
+      const synth = els.synth.value.trim();
+
+      if (!nav) errors.push("--ublox-time-tcp requires a frozen RINEX file (-e).");
+      if (!loc) errors.push("--ublox-time-tcp requires an explicit location (-l lat,lon,alt).");
+      if (!prns) errors.push("--ublox-time-tcp requires target PRNs (-P).");
+      if (synth.includes("clone=")) errors.push("--ublox-time-tcp does not supply live clone navigation (-S clone= rejected).");
+
+      pushGroup(nav ? `-e ${nav}` : "", loc ? `-l ${loc}` : "");
+      pushGroup(prns ? `-P ${prns}` : "", synth ? `-S ${synth}` : "");
+
+      if (mode === "revive-dry-run") {
+        pushGroup(`--rate ${els.rate.value || "2500000"}`, `--start-lead-sec ${els.lead.value || "2"}`, "--dry-run", `-d ${els.duration.value || "1"}`);
+        if (els.manifest.value.trim()) pushGroup(`--manifest ${els.manifest.value.trim()}`);
+        warns.push("Offline --dry-run uses arrival-estimated time and never opens UHD or verifies hardware PPS.");
+      } else {
+        pushGroup(`--addr ${addr}`, `--channel ${els.channel.value}`, `--antenna ${els.antenna.value.trim() || "TX/RX"}`, `--clock-source ${clk}`, `--time-source ${clk}`);
+        const runFlags = [`--rate ${els.rate.value || "2500000"}`, `--gain ${els.gain.value || "0"}`];
+        if (mode === "revive-check-start") {
+          runFlags.push(`-d ${els.duration.value || "180"}`, `--start-lead-sec ${els.lead.value || "2"}`, `--prebuffer ${els.prebuffer.value || "50"}`, "--check-start");
+        } else {
+          if (els.runType.value === "stream") {
+            runFlags.push(`--start-lead-sec ${els.lead.value || "2"}`, `--prebuffer ${els.prebuffer.value || "50"}`, "--stream");
+          } else {
+            runFlags.push(`-d ${els.duration.value || "180"}`, `--start-lead-sec ${els.lead.value || "2"}`, `--prebuffer ${els.prebuffer.value || "50"}`);
+          }
+        }
+        if (els.warmup.value) runFlags.push(`--ublox-warmup-sec ${els.warmup.value}`);
+        pushGroup(...runFlags);
+        if (els.manifest.value.trim()) pushGroup(`--manifest ${els.manifest.value.trim()}`);
+
+        if (els.gpsPps.checked) {
+          if (clk !== "external") errors.push("--gps-pps requires --clock-source external and --time-source external.");
+          if (!(utcVal > 0 && utcVal <= 0.25)) errors.push("--pps-host-utc-bound-sec must be in (0, 0.25].");
+        }
+        if (Math.abs(txDelayVal) > 0) {
+          warns.push(`Using empirical TX path delay (${txDelayVal} s). Marked uncalibrated in manifest; compare against a 0 s baseline.`);
+        }
+      }
+    } else if (mode === "live-nav-tx") {
+      const line1 = ["./x300tx", `--ublox-tcp ${ep}`];
+      if (els.gpsPps.checked) line1.push("--gps-pps", `--pps-host-utc-bound-sec ${els.utcBound.value || "0.2"}`);
+      pushGroup(...line1);
+      if (els.loc.value.trim()) pushGroup(`-l ${els.loc.value.trim()}`);
+      if (els.prns.value.trim()) pushGroup(`-P ${els.prns.value.trim()}`);
+      if (els.synth.value.includes("revive")) errors.push("--ublox-tcp live navigation rejects revive mode. Switch to --ublox-time-tcp.");
+      if (els.synth.value.trim()) pushGroup(`-S ${els.synth.value.trim()}`);
+      pushGroup(`--addr ${addr}`, `--channel ${els.channel.value}`, `--antenna ${els.antenna.value.trim() || "TX/RX"}`, `--clock-source ${clk}`, `--time-source ${clk}`);
+      const runFlags = [`--rate ${els.rate.value || "2500000"}`, `--gain ${els.gain.value || "0"}`, `--start-lead-sec ${els.lead.value || "2"}`, `--prebuffer ${els.prebuffer.value || "50"}`];
+      runFlags.push(els.runType.value === "stream" ? "--stream" : `-d ${els.duration.value || "180"}`);
+      if (els.warmup.value) runFlags.push(`--ublox-warmup-sec ${els.warmup.value}`);
+      pushGroup(...runFlags);
+      if (els.manifest.value.trim()) pushGroup(`--manifest ${els.manifest.value.trim()}`);
+      warns.push("Live UBX navigation requires RXM-SFRBX/RAWX enabled on the reference receiver (note: ZED-F9K had RAWX disabled on 28 Sep).");
+      if (els.gpsPps.checked && clk !== "external") errors.push("--gps-pps requires external clock & time source.");
+      if (els.gpsPps.checked && !(utcVal > 0 && utcVal <= 0.25)) errors.push("--pps-host-utc-bound-sec must be in (0, 0.25].");
+    } else if (mode === "frozen-tx") {
+      const nav = els.nav.value.trim();
+      if (!nav) errors.push("Frozen RINEX mode requires -e <rinex_nav>.");
+      pushGroup("./x300tx", nav ? `-e ${nav}` : "", els.loc.value.trim() ? `-l ${els.loc.value.trim()}` : "", els.epoch.value.trim() ? `-t ${els.epoch.value.trim()}` : "");
+      if (els.prns.value.trim() || els.synth.value.trim()) {
+        pushGroup(els.prns.value.trim() ? `-P ${els.prns.value.trim()}` : "", els.synth.value.trim() ? `-S ${els.synth.value.trim()}` : "");
+      }
+      if (els.dryRun.checked) {
+        pushGroup(`--rate ${els.rate.value || "2500000"}`, "--dry-run", `-d ${els.duration.value || "1"}`, els.manifest.value.trim() ? `--manifest ${els.manifest.value.trim()}` : "");
+      } else {
+        pushGroup(`--addr ${addr}`, `--channel ${els.channel.value}`, `--antenna ${els.antenna.value.trim() || "TX/RX"}`, `--clock-source ${clk}`, `--time-source ${clk}`);
+        const runFlags = [`--rate ${els.rate.value || "2500000"}`, `--gain ${els.gain.value || "0"}`, `--start-lead-sec ${els.lead.value || "1"}`, `--prebuffer ${els.prebuffer.value || "20"}`];
+        runFlags.push(els.runType.value === "stream" ? "--stream" : `-d ${els.duration.value || "180"}`);
+        pushGroup(...runFlags);
+        if (els.manifest.value.trim()) pushGroup(`--manifest ${els.manifest.value.trim()}`);
+      }
+    } else if (mode === "matched-code") {
+      const nav = els.nav.value.trim();
+      const prns = els.prns.value.trim();
+      const man = els.manifest.value.trim();
+      const amp = parseFloat(els.mcAmp.value);
+      if (!nav) errors.push("Matched-code mode requires -e <rinex_nav>.");
+      if (!prns) errors.push("Matched-code mode requires --matched-code-target-prns <list>.");
+      if (!man) errors.push("Matched-code mode requires explicit --manifest <file>.");
+      if (!(amp > 0 && amp <= 1)) errors.push("--matched-code-amplitude must be in (0, 1].");
+      pushGroup("./x300tx", nav ? `-e ${nav}` : "", els.loc.value.trim() ? `-l ${els.loc.value.trim()}` : "", els.epoch.value.trim() ? `-t ${els.epoch.value.trim()}` : "");
+      pushGroup(`--matched-code-target-prns ${prns || "10,23"}`, `--matched-code-amplitude ${els.mcAmp.value || "0.25"}`, `--matched-code-phase-seed ${els.mcSeed.value || "42"}`);
+      if (els.dryRun.checked) {
+        pushGroup("--dry-run", `--rate ${els.rate.value || "2500000"}`, `--manifest ${man || "matched-dry.json"}`, els.mcTraj.value.trim() ? `--trajectory ${els.mcTraj.value.trim()}` : "");
+      } else {
+        if (!els.epoch.value.trim()) errors.push("Live matched-code TX requires an explicit scenario epoch (-t or --gps-week/--gps-tow).");
+        if (!els.mcCal.value.trim()) errors.push("Live matched-code TX requires --calibration-id <text>.");
+        if (!els.mcConfirm.checked) errors.push("Live matched-code TX requires --confirm-controlled-rf.");
+        pushGroup(`--addr ${addr}`, `--channel ${els.channel.value}`, `--antenna ${els.antenna.value.trim() || "TX/RX"}`, `--clock-source ${clk}`, `--time-source ${clk}`, `--rate ${els.rate.value || "2500000"}`, `--gain ${els.gain.value || "0"}`);
+        pushGroup(`--manifest ${man || "matched-tx.json"}`, els.mcTraj.value.trim() ? `--trajectory ${els.mcTraj.value.trim()}` : "", els.mcCal.value.trim() ? `--calibration-id ${els.mcCal.value.trim()}` : "", els.mcConfirm.checked ? "--confirm-controlled-rf" : "");
+      }
+    }
+
+    // Shared range checks
+    if (!isCheckOnly && mode !== "revive-dry-run") {
+      if (!(leadVal >= 0.02 && leadVal <= 60)) errors.push("--start-lead-sec must be in 0.02..60 seconds.");
+      if (!(prebufVal >= 1 && prebufVal <= 50)) errors.push("--prebuffer must be 1..50 epochs.");
+    }
+    if (txDelayVal < 0 || txDelayVal > 1) errors.push("--tx-path-delay-sec must be in 0..1 s.");
+    if (skyDelayVal < 0 || skyDelayVal > 1) errors.push("--sky-path-delay-sec must be in 0..1 s.");
+
+    // Badge
+    const transmits = !isCheckOnly && mode !== "revive-check-start" && mode !== "revive-dry-run" && !els.dryRun.checked;
+    if (transmits) {
+      els.statusBadge.className = "badge badge-danger";
+      els.statusBadge.textContent = "TRANSMITS RF";
+    } else if (usesUhd) {
+      els.statusBadge.className = "badge badge-warn";
+      els.statusBadge.textContent = "NO RF (OPENS UHD)";
+    } else {
+      els.statusBadge.className = "badge badge-ok";
+      els.statusBadge.textContent = "NO RF · NO UHD";
+    }
+
+    // Validation messages
+    const valHtml = [];
+    errors.forEach(m => valHtml.push(`<div class="val-item val-err"><strong>Error:</strong> <span>${escapeHtml(m)}</span></div>`));
+    warns.forEach(m => valHtml.push(`<div class="val-item val-warn"><strong>Note:</strong> <span>${escapeHtml(m)}</span></div>`));
+    if (errors.length === 0) {
+      valHtml.push(`<div class="val-item val-ok"><strong>Ready:</strong> <span>Flag combination matches <code>player/x300tx.cpp</code> validation rules.</span></div>`);
+    }
+    els.valBox.innerHTML = valHtml.join("");
+
+    // Format command
+    if (multiLine) {
+      els.out.classList.remove("wrap");
+      els.out.textContent = groups.map((g, idx) => (idx === 0 ? g : "  " + g) + (idx < groups.length - 1 ? " \\" : "")).join("\n");
+    } else {
+      els.out.classList.add("wrap");
+      els.out.textContent = groups.join(" ");
+    }
+  }
+
+  // Bind all inputs
+  Object.values(els).forEach(el => {
+    if (!el || !el.tagName) return;
+    if (["INPUT", "SELECT"].includes(el.tagName)) {
+      el.addEventListener("input", buildCommand);
+      el.addEventListener("change", buildCommand);
+    }
+  });
+  els.synth.addEventListener("input", () => {
+    // If user manually edits -S, untick auto-revive so their edit sticks
+    els.autoRevive.checked = false;
+    buildCommand();
+  });
+
+  const fmtMultiBtn = document.getElementById("fmtMulti");
+  const fmtSingleBtn = document.getElementById("fmtSingle");
+  fmtMultiBtn.addEventListener("click", () => {
+    multiLine = true;
+    fmtMultiBtn.classList.add("active");
+    fmtSingleBtn.classList.remove("active");
+    buildCommand();
+  });
+  fmtSingleBtn.addEventListener("click", () => {
+    multiLine = false;
+    fmtSingleBtn.classList.add("active");
+    fmtMultiBtn.classList.remove("active");
+    buildCommand();
+  });
+
+  // Initial render
+  applyPreset("revive-stream");
+})();
+</script>
+</body>
+</html>
