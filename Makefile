@@ -180,6 +180,36 @@ clean:
 	rm -f tests/test_x300_timing tests/test_nav_timing
 	rm -f gpssim.o gpssim-lib.o player/rtcm3_nav.o tools/jammer_source.o tools/gps_ca.o tools/matched_code_source.o tools/matched_code_plan.o tools/sha256.o gps-sdr-sim jammergen matchedgen iqmix jammertx x300tx bladetx revive_candidates tests/test_parse_synth_revive tests/test_revive_transform tests/test_revive_scan tests/test_jammer_source tests/test_gps_ca tests/test_matched_code_source tests/test_matched_code_plan tests/test_sha256 *.bin .user-motion-size
 
+# Documentation site (needs uv). ZENSICAL is pinned because it is pre-1.0.
+ZENSICAL=uvx zensical@0.1.8
+# Bookerly and Berkeley Mono are proprietary: they are copied from FONT_DIR, never committed.
+FONT_DIR?=$(HOME)/Library/Fonts
+.PHONY: docs docs-build docs-web docs-check docs-fonts
+docs: docs-fonts
+	$(ZENSICAL) serve --open
+
+docs-build: docs-fonts
+	$(ZENSICAL) build --clean
+
+# The published site: open fonts from docs/webfonts, and never the proprietary ones.
+docs-web:
+	$(ZENSICAL) build --clean --strict
+	rm -rf site/fonts
+	mv site/stylesheets/fonts-web.css site/stylesheets/fonts.css
+
+# Needs node, bash and nu. Runs every docs command against stubs, never for real.
+docs-check:
+	node tests/check_docs_shells.mjs
+
+docs-fonts:
+	@mkdir -p docs/fonts
+	@for f in "Bookerly:Bookerly" "Bookerly Italic:Bookerly-Italic" "Bookerly Bold:Bookerly-Bold" "Bookerly Bold Italic:Bookerly-BoldItalic" "Berkeley Mono Medium:BerkeleyMono-Medium" "Berkeley Mono Medium Oblique:BerkeleyMono-MediumOblique" "Berkeley Mono Bold:BerkeleyMono-Bold" "Berkeley Mono Bold Oblique:BerkeleyMono-BoldOblique"; do \
+		src="$(FONT_DIR)/$${f%%:*}.ttf"; dst="docs/fonts/$${f##*:}.ttf"; \
+		if [ -f "$$dst" ]; then continue; \
+		elif [ -f "$$src" ]; then cp "$$src" "$$dst"; \
+		else echo "docs-fonts: $$src not found, using a fallback font"; fi; \
+	done
+
 time: gps-sdr-sim
 	time ./gps-sdr-sim -e brdc3540.14n -u circle.csv -b 1
 	time ./gps-sdr-sim -e brdc3540.14n -u circle.csv -b 8

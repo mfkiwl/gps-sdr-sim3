@@ -46,6 +46,7 @@ tests/test_x300_timing
 tests/test_ubx_receiver
 tests/test_x300_live_revive
 tests/test_x300_pps
+tests/test_x300jam
 
 # Debug files
 *.dSYM/
@@ -53,6 +54,10 @@ tests/test_x300_pps
 # Output
 *.bin
 cw-dataset-output/
+/site/
+# Proprietary fonts, copied in by make docs-fonts. Do not commit.
+/docs/fonts/
+/.cache/
 matched-code-dataset-output/
 analysis-output/inputs/
 analysis-output/pilot-cw/
@@ -79,7 +84,8 @@ temp/*
 sdr-monitor/*
 !sdr-monitor/gnss-sdr-receiver.conf
 !sdr-monitor/cw-dataset-receiver.conf
-x300tx
+/x300tx
+/x300jam
 
 tx
 bladetx

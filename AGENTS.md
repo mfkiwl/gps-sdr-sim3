@@ -41,7 +41,7 @@ it does not qualify that RF path. Preserve these requirements and software gates
 - **J/S is measured at the device-under-test, not assumed.** Digital amplitude and SDR gain are
   not receiver-input power or J/S; measure J/S at the DUT reference plane.
 - **Jammer is a separate additive source, not a covert per-satellite channel** (see the tool
-  boundary in `docs/jamming-mitigation-architecture.md`).
+  boundary in `docs/concepts/jamming-mitigation-architecture.md`).
 
 If a request ever genuinely crosses from this controlled-research context into operational harm
 (open-air transmission, targeting a receiver or spectrum the author does not control, or
@@ -79,7 +79,7 @@ with calibrated end-to-end GPS/RF alignment.
 - Without `--gps-pps`, live UBX uses the arrival-time estimate. With `--gps-pps`,
   the bridge needs `--pps` read-only TIM-TP/CFG-TP5/NAV-TIMELS polling (CFG-VALGET
   CFG-TP-* when a ZED-F9K NAKs CFG-TP5; see the dated F9K section in
-  `docs/x300-gps-pps-alignment.md`), valid
+  `docs/x300tx/pps-alignment.md`), valid
   NAV-TIMEGPS, external clock/PPS and an independently justified, unsmeared host
   UTC bound via `--pps-host-utc-bound-sec` in `(0, 0.25]` seconds. The documented
   0.2 s value is an operator-declared bound, not a measured RF calibration.
@@ -182,33 +182,47 @@ shared jammer source -> TX conditioning -> jammertx / bladetx / x300tx -> conduc
 
 ## Key documents
 
-Start with `command.md` and `docs/x300-gps-pps-alignment.md` for the September 24
-PPS workflow. `docs/README.md`, `docs/x300-usage.md` and the September 22 research
-plan still contain pre-PPS statements; read their dates and check the current
-source/tests when they conflict. In particular, claims that direct F9P PPS is
-unavailable or live-time revive is offline-only are superseded. Preserve dated
-measurements as history rather than treating every document as current hardware state.
+`docs/` is a Zensical site: `make docs` previews it, `make docs-build` writes the
+git-ignored `site/`. The sidebar is the `nav` list in `zensical.toml`; add every new
+page there. A push to `master` that touches the docs publishes them publicly to
+<https://betty2310.github.io/gps-sdr-sim/> through `.github/workflows/docs.yml`, which
+runs `make docs-web` (strict: a broken link fails the deploy). Each page sets its sidebar icon with
+`icon: lucide/<name>` front matter; dated reports use `subtitle: "YYYY-MM-DD"` instead.
+The theme is in `docs/stylesheets/`. The published site uses Literata and Google Sans
+Code (open fonts in `docs/webfonts/`, `fonts-web.css`). The local preview uses Bookerly
+and Berkeley Mono Medium (`fonts.css`). Those two are proprietary: `make docs-fonts` copies them into the git-ignored
+`docs/fonts/`. Never commit or publish those files. Write shell examples in Bash only:
+`docs/javascripts/shell-switch.js` derives the Nushell version, and `make docs-check`
+compares both against stub programs. Run it after changing a shell block.
 
-- `docs/jamming-mitigation-architecture.md` — the research model and the tool boundary above.
-- `docs/jamming-spoofing-scenarios.md` — the scenario catalog and the offline/conducted/shielded
-  safety boundary.
-- `command.md` — concise Hanoi revive commands, offline checks and conditional
-  contained-TX templates. Keep credentials
+Start with `docs/x300tx/index.md` and `docs/x300tx/commands.md`. Pages with a "Dated
+status" note contain pre-PPS statements; check the current source/tests when they
+conflict. In particular, claims that direct F9P PPS is unavailable or live-time revive
+is offline-only are superseded. Preserve the dated measurements in `docs/experiments/`
+as history rather than treating them as current hardware state.
+
+- `docs/x300tx/guide.html` — full interactive x300tx guide: wiring, every option,
+  mode compatibility, manifests and troubleshooting. Keep it in step with
+  `player/x300tx.cpp`.
+- `docs/x300tx/commands.md` (formerly `command.md`) — concise Hanoi revive commands,
+  offline checks and conditional contained-TX templates. Keep credentials
   out of checked-in commands; bench addresses and serials are dated observations.
-- `docs/x300-gps-pps-alignment.md` — current PPS contract, failure conditions,
-  manifest semantics and September 24 no-TX hardware evidence.
-- `docs/x300-usage.md` — broader modes, compatibility, timing and manifests;
-  predates the new PPS workflow.
-- `docs/x300-live-sky-mixtracking-research-plan.md` — September 22 research plan,
-  earlier evidence and remaining RF/dataset qualification; timing wiring is superseded.
-- `docs/x300-f9p-*-2026-09-*.md` — dated measurements; preserve source caveats.
-- `docs/x300-mixed-timing*.md`, `docs/x300-model-time-offset-review-2026-09-22.md`
-  and `docs/x300-sequence-error-debug-2026-09-22.md` — historical timing/continuity
-  investigations, not permission to apply old empirical offsets in PPS mode.
-- `docs/realtime-code-aligned-matched-code-*.md`, `docs/realtime-cw-jammer-x300.md` — the live
+- `docs/x300tx/pps-alignment.md` — current PPS contract, failure conditions,
+  manifest semantics and September no-TX hardware evidence.
+- `docs/x300tx/usage.md` — broader modes, compatibility, timing and manifests;
+  predates the PPS workflow.
+- `docs/x300tx/matched-code*.md`, `docs/tools/bladetx-matched-code.md` — the live
   fail-closed templates, sample-format boundaries, and controlled-RF requirements.
-- `docs/signal-generation-pipeline.md`, `docs/gpssim-source-walkthrough.md` — how the clean
-  simulator works internally.
+- `docs/tools/index.md` — what each program and script does. `docs/tools/jammertx.md`
+  has UHD-era hardware sections; `jammertx` now uses bladeRF.
+- `docs/concepts/jamming-mitigation-architecture.md` — the research model and the tool boundary above.
+- `docs/concepts/jamming-spoofing-scenarios.md` — the scenario catalog and the
+  offline/conducted/shielded safety boundary.
+- `docs/concepts/signal-generation-pipeline.md`, `docs/concepts/gpssim-source-walkthrough.md` —
+  how the clean simulator works internally.
+- `docs/experiments/` — dated measurements and timing/continuity investigations; not
+  permission to apply old empirical offsets in PPS mode.
+- `docs/research/` — bibliography, synthesis and paper drafts.
 - `notes.md`, `task_plan.md` — running lab log and the GNSS-SDR verification campaign record.
 
 ## Conventions

@@ -1,0 +1,362 @@
+/* Theme for the Zensical pages. Fonts are in fonts.css. */
+
+/* ---------- Colour ---------- */
+[data-md-color-primary="custom"] {
+  --md-primary-fg-color: #0b6b5c;
+  --md-primary-fg-color--light: #2f8a7b;
+  --md-primary-fg-color--dark: #084f44;
+  --md-primary-bg-color: #ffffff;
+  --md-typeset-a-color: #0b6b5c;
+}
+[data-md-color-accent="custom"] {
+  --md-accent-fg-color: #0b6b5c;
+  --md-accent-fg-color--transparent: #0b6b5c14;
+}
+[data-md-color-scheme="default"] {
+  --md-default-fg-color: #17201ee6;
+  --md-default-fg-color--light: #17201ea8;
+  --md-default-fg-color--lightest: #17201e14;
+  --md-default-bg-color: #ffffff;
+  --md-code-bg-color: #f3f6f5;
+  --md-code-fg-color: #22302d;
+  --line: #17201e1f;
+}
+[data-md-color-scheme="slate"] {
+  --md-hue: 168deg;
+  --md-code-bg-color: #131b19;
+  --line: #dcebe724;
+}
+[data-md-color-scheme="slate"][data-md-color-primary="custom"] {
+  --md-primary-fg-color: #63c9b4;
+  --md-primary-bg-color: #0b1110;
+  --md-typeset-a-color: #63c9b4;
+}
+[data-md-color-scheme="slate"][data-md-color-accent="custom"] {
+  --md-accent-fg-color: #63c9b4;
+  --md-accent-fg-color--transparent: #63c9b41f;
+}
+
+/* ---------- Type ---------- */
+/* Locally: Bookerly and Berkeley Mono. Published: Literata and Google Sans Code. */
+:root {
+  --md-text-font: Bookerly;
+  --md-text-font-family: var(--font-text);
+  --md-mermaid-font-family: var(--font-text);
+  --md-code-font: "Berkeley Mono";
+  --md-code-font-family: var(--font-mono);
+}
+body,
+input,
+button {
+  font-family: var(--font-text);
+}
+.md-typeset {
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+.md-nav,
+.md-tabs,
+.md-path {
+  font-size: 0.75rem;
+}
+code,
+pre,
+kbd {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  /* Keep "--" and "->" as typed: these pages are full of command options. */
+  font-variant-ligatures: none;
+}
+/* Browsers use tabular digits in list numbers, which look different here. */
+.md-typeset li::marker {
+  font-family: var(--font-text);
+  font-variant-numeric: normal;
+}
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3,
+.md-typeset h4 {
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.md-typeset h1 {
+  margin-bottom: 0.9em;
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+.md-typeset h2 {
+  margin-top: 2.4em;
+  padding-top: 1.1em;
+  border-top: 0.05rem solid var(--line);
+  font-size: 1.08rem;
+}
+.md-typeset h1 + h2 {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.md-typeset h3 {
+  font-size: 0.92rem;
+}
+.md-typeset h4 {
+  font-size: 0.82rem;
+}
+
+/* ---------- Layout ---------- */
+.md-tabs__item--active {
+  border-bottom: 0.1rem solid var(--md-accent-fg-color);
+}
+.md-nav__link small {
+  color: var(--md-default-fg-color--light);
+}
+.md-header .md-logo svg {
+  color: var(--md-accent-fg-color);
+}
+
+/* ---------- Code ---------- */
+.md-typeset code {
+  font-size: 0.82em;
+  font-weight: 500;
+}
+.md-typeset :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border-radius: 0.2rem;
+  overflow-wrap: anywhere;
+}
+.md-typeset pre > code {
+  border: 0.05rem solid var(--line);
+  border-radius: 0.4rem;
+  font-size: 0.64rem;
+  line-height: 1.65;
+}
+/* Move an option such as --gps-pps to the next line whole. Break it only when
+   it is longer than a full line. */
+.md-typeset p > code,
+.md-typeset li > code {
+  display: inline-block;
+  max-width: 100%;
+  line-height: 1.35;
+}
+@media screen and (min-width: 60em) {
+  .md-typeset td > code:only-child {
+    white-space: nowrap;
+  }
+}
+
+/* Bash / Nushell switch, added by shell-switch.js. */
+.shell-switch {
+  display: flex;
+  gap: 0.9rem;
+  padding: 0 0.8rem;
+  border: 0.05rem solid var(--line);
+  border-bottom: 0;
+  border-radius: 0.4rem 0.4rem 0 0;
+  background: var(--md-code-bg-color);
+}
+.shell-switch button {
+  padding: 0.35rem 0 0.3rem;
+  border-bottom: 0.1rem solid transparent;
+  color: var(--md-default-fg-color--light);
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+.shell-switch button:hover {
+  color: var(--md-accent-fg-color);
+}
+.shell-switch button[aria-pressed="true"] {
+  border-bottom-color: var(--md-accent-fg-color);
+  color: var(--md-default-fg-color);
+}
+.shell-switch button:focus-visible {
+  outline: 0.1rem solid var(--md-accent-fg-color);
+  outline-offset: 0.1rem;
+}
+.md-typeset .has-shell-switch > pre {
+  margin-top: 0;
+}
+.md-typeset .has-shell-switch > pre > code {
+  border-radius: 0 0 0.4rem 0.4rem;
+}
+
+/* ---------- Tables ---------- */
+.md-typeset__table {
+  min-width: 100%;
+}
+.md-typeset table:not([class]) {
+  border-color: var(--line);
+  border-radius: 0.4rem;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+.md-typeset table:not([class]) th {
+  background: var(--md-code-bg-color);
+  padding: 0.7em 1em;
+}
+.md-typeset table:not([class]) td {
+  border-color: var(--line);
+  padding: 0.7em 1em;
+}
+
+/* ---------- Admonitions ---------- */
+.md-typeset .admonition,
+.md-typeset details {
+  border: 0.05rem solid var(--line);
+  font-size: 0.76rem;
+}
+
+/* ---------- Cards ---------- */
+.md-typeset .grid.cards {
+  gap: 0.6rem;
+}
+.md-typeset .grid.cards > ul > li {
+  border-color: var(--line);
+  padding: 0.9rem 1rem;
+}
+.md-typeset .grid.cards > ul > li:hover,
+.md-typeset .grid.cards > ul > li:focus-within {
+  border-color: var(--md-accent-fg-color);
+  box-shadow: none;
+}
+.md-typeset .grid.cards .twemoji {
+  color: var(--md-accent-fg-color);
+}
+/* The title link covers the whole card. */
+.md-typeset .grid.cards > ul > li {
+  position: relative;
+}
+.md-typeset .grid.cards strong > a {
+  text-decoration: none;
+}
+.md-typeset .grid.cards strong > a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.md-typeset .grid.cards p {
+  margin: 0.5em 0 0;
+}
+.md-typeset .md-button {
+  padding: 0.6em 1.3em;
+  border-radius: 0.4rem;
+  font-size: 0.68rem;
+}
+
+.md-typeset .md-button:not(.md-button--primary) {
+  color: var(--md-default-fg-color);
+}
+
+/* ---------- Wiring diagram ---------- */
+.wiring {
+  margin: 1.2em 0;
+  overflow-x: auto;
+}
+.wiring svg {
+  display: block;
+  width: 100%;
+  min-width: 32rem;
+}
+.wiring rect {
+  fill: var(--md-code-bg-color);
+  stroke: var(--line);
+}
+.wiring text {
+  fill: var(--md-default-fg-color);
+  font-size: 13px;
+  text-anchor: middle;
+}
+.wiring .l {
+  text-anchor: start;
+}
+.wiring .m {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+.wiring .t {
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.wiring path:not(marker path) {
+  fill: none;
+  stroke: var(--md-accent-fg-color);
+  stroke-width: 1.6;
+  marker-end: url(#arrow);
+}
+.wiring path.d:not(marker path) {
+  stroke: var(--md-default-fg-color--light);
+}
+.wiring path.r:not(marker path) {
+  stroke: #e07b00;
+}
+
+/* ---------- Home page ---------- */
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  gap: 4rem;
+  align-items: center;
+  margin: 0 0 1.6rem;
+}
+.home-hero h1 {
+  margin: 0 0 0.6em;
+  font-size: 2rem;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.home-hero .md-button {
+  margin: 0.4rem 0.4rem 0 0;
+}
+.md-typeset .ca-code {
+  width: 100%;
+  margin: 0;
+}
+.ca-code svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--md-accent-fg-color);
+}
+.ca-code__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ca-code__bar button {
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 0.05rem solid var(--line);
+  border-radius: 0.3rem;
+  color: var(--md-default-fg-color);
+  cursor: pointer;
+}
+.ca-code__bar button:hover {
+  border-color: var(--md-accent-fg-color);
+  color: var(--md-accent-fg-color);
+}
+.ca-code__bar button:focus-visible {
+  outline: 0.1rem solid var(--md-accent-fg-color);
+  outline-offset: 0.1rem;
+}
+.md-typeset .ca-code figcaption {
+  max-width: none;
+  margin: 0.6rem 0 0;
+  font-size: 0.6rem;
+  font-style: normal;
+  line-height: 1.55;
+  text-align: left;
+}
+@media screen and (max-width: 60em) {
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
+  }
+  .home-hero h1 {
+    font-size: 1.5rem;
+  }
+  .md-typeset .ca-code {
+    max-width: 15rem;
+  }
+}

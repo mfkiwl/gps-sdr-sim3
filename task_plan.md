@@ -1,8 +1,8 @@
 # Task Plan: GNSS-SDR jammer verification campaign
 
 Historical completed July 2026 offline campaign. For the active F9P/X300/bladeRF
-work, use the [current mixtracking plan](docs/x300-live-sky-mixtracking-research-plan.md)
-and [command.md](command.md). The completion status below is not a claim that
+work, use the [current mixtracking plan](docs/experiments/x300-live-sky-mixtracking-research-plan.md)
+and [commands](docs/x300tx/commands.md). The completion status below is not a claim that
 GPS-aligned RF or live-sky mixtracking has been completed.
 
 ## Goal

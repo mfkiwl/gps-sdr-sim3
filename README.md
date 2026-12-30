@@ -39,8 +39,8 @@ Beyond upstream's trajectory-plus-ephemeris signal generation:
   `x300tx`) with PPS/GPS epoch association.
 
 The X300/F9P live-timing path is experimental and **not** calibrated for absolute
-RF alignment; see [command.md](command.md) and the dated notes under [docs/](docs/)
-for its current, qualified state. For the paper's datasets, the generated IQ is
+RF alignment; see [commands](docs/x300tx/commands.md) and the dated notes under [docs/](docs/)
+for its current, qualified state. Run `make docs` (needs `uv`) to read all documentation as one site. For the paper's datasets, the generated IQ is
 replayed in the controlled path described above.
 
 ## Build
@@ -160,9 +160,9 @@ it by a C/A-code sign does not establish PRN selectivity. Other methods (`spoof_
 `spoof_nav`) are accepted as placeholders for scenario planning.
 
 Do not use `jam_noise` to claim matched-code target/non-target rejection. See the
-[jamming mitigation architecture](docs/jamming-mitigation-architecture.md) for the independent
+[jamming mitigation architecture](docs/concepts/jamming-mitigation-architecture.md) for the independent
 `jammergen` and `iqmix` architecture, and the
-[interference mitigation scenario catalog](docs/jamming-spoofing-scenarios.md) for valid research scenarios.
+[interference mitigation scenario catalog](docs/concepts/jamming-spoofing-scenarios.md) for valid research scenarios.
 
 ### Offline synthetic jamming datasets
 
@@ -185,7 +185,7 @@ uv run python cw_dataset.py create --profile canonical \
 ```
 
 Use `--jammer-type cw|narrowband|wideband|chirp|pulsed`; see the
-[offline multi-waveform dataset guide](docs/cw-jamming-dataset.md) for type parameters,
+[offline multi-waveform dataset guide](docs/tools/jamming-dataset.md) for type parameters,
 the sample contract, fast test profile, receiver gates, and authentic-signal boundary.
 
 For a bounded GNSS-SDR cross-type check, use `--profile verification` once per
@@ -199,7 +199,7 @@ For an authorized conducted or verified shielded hardware experiment, `jammertx`
 generates the same selected source in memory and streams jammer-only SC16/Q11 through bladeRF. It
 does not use authentic-GPS IQ, RINEX, ephemeris, GPS time, receiver location, or PRNs.
 Build it explicitly with `make jammertx`; it is not part of `make all` because libbladeRF is
-optional. The [real-time X300 multi-waveform guide](docs/realtime-cw-jammer-x300.md)
+optional. The [jammertx multi-waveform guide](docs/tools/jammertx.md)
 documents the shared signal model, calibration boundary, receiver evidence, and
 controlled-RF safety requirements; use `jammertx --help` for bladeRF-specific options.
 
@@ -209,9 +209,9 @@ state. The clean simulator IQ is discarded: both hardware adapters transmit a
 continuous jammer-only stream from sample zero until operator stop. The
 bladeRF adapter converts canonical SC16/Q15 samples to its SC16 Q11 device
 format at the final hardware boundary. See the [real-time matched-code X300
-researcher guide](docs/realtime-code-aligned-matched-code-x300.md) for the
+researcher guide](docs/x300tx/matched-code.md) for the
 shared waveform and safety contract; build and test the bladeRF adapter with
-`make test-bladetx-matched` and use the [bladeRF matched-code guide](docs/realtime-code-aligned-matched-code-bladerf.md)
+`make test-bladetx-matched` and use the [bladeRF matched-code guide](docs/tools/bladetx-matched-code.md)
 for its Q11 boundary and live fail-closed command contract.
 
 The user motion can be specified in either dynamic or static mode:

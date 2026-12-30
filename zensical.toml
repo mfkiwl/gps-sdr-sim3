@@ -1,0 +1,120 @@
+# Documentation site. Preview: make docs. Build: make docs-build.
+# Published by .github/workflows/docs.yml on every push to master (make docs-web).
+[project]
+site_name = "GNSS Research Toolbench"
+site_description = "GPS signal simulation and interference test tools for detection research"
+site_url = "https://betty2310.github.io/gps-sdr-sim/"
+docs_dir = "docs"
+site_dir = "site"
+repo_url = "https://github.com/betty2310/gps-sdr-sim"
+repo_name = "betty2310/gps-sdr-sim"
+extra_css = [
+  "stylesheets/fonts.css",
+  "stylesheets/extra.css",
+]
+extra_javascript = [
+  "javascripts/ca-code.js",
+  "javascripts/shell-switch.js",
+  "javascripts/mathjax.js",
+  "https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js",
+]
+
+nav = [
+  { "Home" = "index.md" },
+  { "Get started" = "getting-started.md" },
+  { "x300tx" = [
+    { "Overview" = "x300tx/index.md" },
+    { "Revive commands" = "x300tx/commands.md" },
+    { "Options & troubleshooting" = "x300tx/options.md" },
+    { "Reference" = [
+      { "PPS alignment contract" = "x300tx/pps-alignment.md" },
+      { "Revive math & scan policy" = "x300tx/revive.md" },
+      { "All modes (legacy usage)" = "x300tx/usage.md" },
+      { "Clone mode" = "x300tx/clone.md" },
+      { "Synthetic satellites" = "x300tx/synthetic-satellites.md" },
+      { "Synthetic satellites, code map" = "x300tx/synthetic-satellites-implementation.md" },
+      { "Matched code (frozen)" = "x300tx/matched-code.md" },
+      { "Matched-code specification" = "x300tx/matched-code-spec.md" },
+    ] },
+  ] },
+  { "x300jam" = [
+    { "Overview" = "x300jam/index.md" },
+    { "Commands" = "x300jam/commands.md" },
+    { "Usage" = "x300jam/usage.md" },
+  ] },
+  { "Tools" = [
+    { "All tools" = "tools/index.md" },
+    { "revive_candidates" = "tools/revive-candidates.md" },
+    { "ubx_tcp_bridge.py" = "tools/ubx-tcp-bridge.md" },
+    { "Jamming datasets" = "tools/jamming-dataset.md" },
+    { "jammertx" = "tools/jammertx.md" },
+    { "bladeRF matched code" = "tools/bladetx-matched-code.md" },
+    { "UBX best tuple" = "tools/ubx-best-tuple.md" },
+  ] },
+  { "Concepts" = [
+    { "Overview" = "concepts/index.md" },
+    { "Signal generation pipeline" = "concepts/signal-generation-pipeline.md" },
+    { "gpssim.c walkthrough" = "concepts/gpssim-source-walkthrough.md" },
+    { "Satellite selection" = "concepts/satellite-selection.md" },
+    { "Interference architecture" = "concepts/jamming-mitigation-architecture.md" },
+    { "Scenario catalog" = "concepts/jamming-spoofing-scenarios.md" },
+  ] },
+  { "Experiments" = [
+    { "All experiments" = "experiments/index.md" },
+    { "X300 to bladeRF capture" = "experiments/x300-tx-bladerf-rx-gps-capture-2026-12-30.md" },
+    { "rand50 selective PRN jamming" = "experiments/rand50-selective-prn-jamming-2026-12-29.md" },
+    { "Dual-SDR split" = "experiments/dual-sdr-split-gps-experiment-2026-12-07.md" },
+    { "Revive tuning" = "experiments/x300-revive-command-tuning-2026-09-25.md" },
+    { "Sequence errors" = "experiments/x300-sequence-error-investigation-2026-09-25.md" },
+    { "Sequence errors" = "experiments/x300-sequence-error-debug-2026-09-22.md" },
+    { "Mixed timing v2/v3" = "experiments/x300-mixed-timing-v2-v3-2026-09-22.md" },
+    { "Mixed timing v1" = "experiments/x300-mixed-timing-2026-09-22.md" },
+    { "RF qualification" = "experiments/x300-f9p-rf-timing-qualification-2026-09-22.md" },
+    { "Research plan" = "experiments/x300-live-sky-mixtracking-research-plan.md" },
+    { "Start validation" = "experiments/x300-f9p-start-validation-2026-09-21.md" },
+  ] },
+  { "Research" = [
+    { "Overview" = "research/index.md" },
+    { "Bibliography" = "research/01_bibliography.md" },
+    { "Verification report" = "research/02_verification_report.md" },
+    { "Synthesis report" = "research/03_synthesis_report.md" },
+    { "Paper draft" = "research/04_paper_draft.md" },
+    { "Structured GNSS-like jamming" = "research/05_structured_gnss_like_jamming_report.md" },
+  ] },
+]
+
+[project.theme]
+font = false # see docs/stylesheets/fonts.css (local) and fonts-web.css (published)
+favicon = "images/favicon.svg"
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.path",
+  "navigation.tabs",
+  "navigation.tabs.sticky",
+  "navigation.top",
+  "search.highlight",
+  "toc.follow",
+]
+
+[project.theme.icon]
+logo = "lucide/satellite-dish"
+repo = "fontawesome/brands/github"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"

@@ -1,0 +1,63 @@
+/* Shared by the full-page HTML guides. Each page loads it last, so text uses
+   Bookerly and code uses Berkeley Mono Medium. */
+@import url("fonts.css");
+
+:root {
+  --mono: var(--font-mono);
+  --sans: var(--font-text);
+  --serif: var(--font-text);
+}
+body,
+button:not([class*="mono"]),
+svg text {
+  font-family: var(--font-text);
+}
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+}
+svg text[font-family*="mono"] {
+  font-family: var(--font-mono);
+}
+.docs-back {
+  display: inline-block;
+  font-size: 14px;
+  line-height: 1.4;
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.75;
+}
+.docs-back:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+body > .docs-back {
+  position: absolute;
+  z-index: 5;
+  top: 18px;
+  left: 22px;
+}
+
+/* Bash / Nushell switch in the x300tx guide. */
+.shell-switch {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.shell-switch button {
+  padding: 4px 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: #a9b6c8;
+  font-size: 12px;
+  cursor: pointer;
+}
+.shell-switch button:hover,
+.shell-switch button[aria-pressed="true"] {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
